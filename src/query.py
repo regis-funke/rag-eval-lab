@@ -9,6 +9,7 @@ Two entry points:
 Requires a store built by ingest.py.
 """
 
+import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -18,7 +19,15 @@ from langchain_chroma import Chroma
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_openai import OpenAIEmbeddings
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from providers import (  # noqa: E402
+    DEFAULT_MODEL,
+    DEFAULT_PROVIDER,
+    get_chat_model,
+)
 
 load_dotenv()
 
@@ -32,7 +41,11 @@ EMBEDDING_MODEL = "text-embedding-3-large"
 # The chain is safe on the cheap model: it cannot answer from its own knowledge
 # because retrieved context is the only text it ever sees. Scored 10/10 on the
 # eval set. The agent needs a stronger one - see AGENT_MODEL in agent.py.
-LLM_MODEL = "gpt-4o-mini"
+#
+# Kept as a module constant because it is imported elsewhere, but the generator
+# is now identified by a (provider, model) pair - see src/providers.py.
+LLM_MODEL = DEFAULT_MODEL
+LLM_PROVIDER = DEFAULT_PROVIDER
 
 # How many chunks to retrieve. Measured twice on this corpus: k=6 added only
 # near-duplicate chunks, and k=7 scored no better than k=4 across the full eval
@@ -104,7 +117,7 @@ def format_docs(docs):
     )
 
 
-def build_chain(db, k=DEFAULT_K):
+def build_chain(db, k=DEFAULT_K, provider=LLM_PROVIDER, model=LLM_MODEL):
     """Compose the retrieve-then-answer chain in LCEL (LangChain's pipe syntax).
 
     The question string is fed to two things at once: the retriever, which turns
@@ -116,12 +129,16 @@ def build_chain(db, k=DEFAULT_K):
     answering chunk in favour of unrelated material from other papers.
 
     temperature=0 because the same context should yield the same answer twice.
+
+    provider/model default to OpenAI's gpt-4o-mini, so the behaviour measured in
+    docs/01-06 is what you get unless you ask for something else. Only the
+    generator swaps: retrieval stays on the store's own embedding space.
     """
     retriever = db.as_retriever(search_kwargs={"k": k})
     return (
         {"context": retriever | format_docs, "question": RunnablePassthrough()}
         | PROMPT
-        | ChatOpenAI(model=LLM_MODEL, temperature=0)
+        | get_chat_model(provider, model, temperature=0)
         | StrOutputParser()
     )
 

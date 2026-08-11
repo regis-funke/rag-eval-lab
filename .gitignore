@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 chroma_db/
 eval_stores/

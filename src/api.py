@@ -23,6 +23,7 @@ thread count to the OpenAI rate limit, which is where it belongs. Measured
 under concurrent load in docs/07-async-serving.md.
 """
 
+import os
 import sys
 import time
 from contextlib import asynccontextmanager
@@ -30,18 +31,31 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from langchain_core.output_parsers import StrOutputParser
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from providers import describe, get_chat_model  # noqa: E402
+from tracing import callbacks  # noqa: E402
+from tracing import enabled as tracing_enabled  # noqa: E402
 from query import (  # noqa: E402
     DEFAULT_K,
     LLM_MODEL,
+    LLM_PROVIDER,
     PROMPT,
     format_docs,
     load_vector_store,
 )
+
+# The running service can be pointed at another backend without a code change:
+#
+#     LLM_PROVIDER=bedrock LLM_MODEL=<console id> uvicorn src.api:app
+#
+# Defaults are the measured OpenAI pair, so an unset environment behaves exactly
+# as before. Both are read once, at import, and reported by /health - a service
+# whose backend is invisible is one nobody can debug.
+PROVIDER = os.environ.get("LLM_PROVIDER", LLM_PROVIDER)
+MODEL = os.environ.get("LLM_MODEL", LLM_MODEL)
 
 # Populated at startup by the lifespan handler below.
 state = {}
@@ -56,11 +70,16 @@ async def lifespan(app: FastAPI):
     """
     db = load_vector_store()
     state["db"] = db
+    # get_chat_model raises here on missing credentials for the selected
+    # provider, so a misconfigured backend fails at startup rather than as a
+    # 500 on the first question.
     state["chain"] = (
-        PROMPT | ChatOpenAI(model=LLM_MODEL, temperature=0) | StrOutputParser()
+        PROMPT
+        | get_chat_model(PROVIDER, MODEL, temperature=0)
+        | StrOutputParser()
     )
     state["vectors"] = db._collection.count()
-    print(f"Loaded {state['vectors']} vectors")
+    print(f"Loaded {state['vectors']} vectors · generator {describe(PROVIDER, MODEL)}")
     yield
     state.clear()
 
@@ -101,8 +120,14 @@ class AskResponse(BaseModel):
 
 @app.get("/health")
 def health():
-    """Liveness plus the one fact worth checking: the store is loaded."""
-    return {"status": "ok", "vectors": state.get("vectors", 0), "model": LLM_MODEL}
+    """Liveness plus the two facts worth checking: store loaded, which backend."""
+    return {
+        "status": "ok",
+        "vectors": state.get("vectors", 0),
+        "provider": PROVIDER,
+        "model": MODEL,
+        "tracing": tracing_enabled(),
+    }
 
 
 @app.post("/ask", response_model=AskResponse)
@@ -123,7 +148,16 @@ async def ask(request: AskRequest):
 
     start = time.perf_counter()
     answer = await chain.ainvoke(
-        {"context": format_docs(docs), "question": request.question}
+        {"context": format_docs(docs), "question": request.question},
+        # Tracing is per request rather than baked into the chain at startup,
+        # so the trace carries this call's own k and provider. callbacks() is
+        # an empty list when Langfuse is unconfigured, which is the default.
+        config={
+            "callbacks": callbacks(),
+            "run_name": "api:/ask",
+            "tags": ["api", PROVIDER],
+            "metadata": {"provider": PROVIDER, "model": MODEL, "k": request.k},
+        },
     )
     generation_ms = int((time.perf_counter() - start) * 1000)
 

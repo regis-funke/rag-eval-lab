@@ -18,3 +18,12 @@ uvicorn==0.52.1
 # Phase 6: agent. Pulled in by langchain 1.x already, pinned here because
 # src/agent.py depends on it directly.
 langgraph==1.2.10
+
+# Phase 8: provider swap. Only needed for the bedrock provider; the openai and
+# azure paths both come from langchain-openai above. Requires langchain-core
+# >=1.4.7, satisfied by the 1.5.3 pinned above, and pulls in boto3.
+langchain-aws==1.7.0
+
+# Phase 9: tracing. Optional - src/tracing.py returns no callbacks when the
+# Langfuse keys are unset, so the pipeline runs without this installed.
+langfuse==4.14.4

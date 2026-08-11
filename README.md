@@ -41,10 +41,10 @@ are known and queued, not omissions.
 | Agentic orchestration | LangGraph agent benchmarked against the fixed chain | [`src/agent.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent.py) · [05](docs/05-chain-vs-agent.md) |
 | Serving | FastAPI `POST /ask`, sources from retrieval metadata | [`src/api.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/api.py) |
 | Async serving | awaited retrieval + generation; concurrent eval option with sequential default for report numbers | [`src/api.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/api.py) · [07](docs/07-async-serving.md) |
+| Multi-provider (Bedrock, Azure OpenAI) | one factory, four call sites, generator-only swap | [`src/providers.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/providers.py) · [08](docs/08-providers.md) |
 | Negative results kept | MMR rejected; two conclusions reversed on evidence | [03](docs/03-mmr-rejected.md) · [06](docs/06-revised-conclusions.md) |
+| Tracing and observability | optional Langfuse on chain, agent, API and sweep; tagged per configuration | [`src/tracing.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/tracing.py) · [09](docs/09-tracing.md) |
 | Structured outputs (schema-enforced) | *queued* | — |
-| Tracing and observability | *queued* | — |
-| Multi-provider (Bedrock, Azure OpenAI) | *queued* | — |
 | Hybrid retrieval and reranking | *queued* | — |
 | LLM-as-a-judge evaluation | *queued* | — |
 
@@ -218,6 +218,8 @@ Each page is one decision, what was measured, and what it ruled out.
 | [05 — Chain vs. agent](docs/05-chain-vs-agent.md) | What retrieval discretion buys, and what it costs |
 | [06 — Revised conclusions](docs/06-revised-conclusions.md) | Two reversals, and the current known limitations |
 | [07 — Async serving](docs/07-async-serving.md) | Where the concurrency ceiling belongs; why report timings stay sequential |
+| [08 — Three providers](docs/08-providers.md) | Swapping the generator without moving the embeddings; the Knowledge Bases cost trap |
+| [09 — Tracing](docs/09-tracing.md) | Cost per answer, the one axis the harness was estimating rather than measuring |
 
 ## Layout
 

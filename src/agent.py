@@ -14,6 +14,7 @@ store, which is the measurement that makes the distinction concrete rather than
 theoretical.
 """
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -21,11 +22,12 @@ from pathlib import Path
 from langchain.agents import create_agent
 from langchain_core.prompts import PromptTemplate
 from langchain_core.tools import create_retriever_tool
-from langchain_openai import ChatOpenAI
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from providers import get_chat_model  # noqa: E402
 from query import DEFAULT_K, build_chain, load_vector_store  # noqa: E402
+from tracing import callbacks, flush  # noqa: E402
 
 # Deliberately not the chain's gpt-4o-mini, and the difference was measured.
 #
@@ -39,7 +41,17 @@ from query import DEFAULT_K, build_chain, load_vector_store  # noqa: E402
 # agent's groundedness is an instruction, and instructions can be overridden by
 # a model confident enough in what it already knows. Discretion has to be paid
 # for, either in model capability or in a structural guard that forces a search.
-AGENT_MODEL = "gpt-4o"
+#
+# Overridable so the same experiment can be run against another vendor's model:
+#
+#     AGENT_PROVIDER=bedrock AGENT_MODEL=<console id> python src/agent.py
+#
+# The open question that makes this worth doing: does a Claude or an Azure
+# deployment behave like gpt-4o-mini here, or like gpt-4o? The claim above is
+# that agentic groundedness is an instruction a confident model overrides.
+# Testing it across vendors either generalises that claim or qualifies it.
+AGENT_PROVIDER = os.environ.get("AGENT_PROVIDER", "openai")
+AGENT_MODEL = os.environ.get("AGENT_MODEL", "gpt-4o")
 
 # The tool description is the agent's only basis for deciding whether to call
 # it. It is a prompt, not documentation - vague wording here shows up as the
@@ -114,7 +126,7 @@ def build_agent(db, k=DEFAULT_K):
         document_prompt=DOCUMENT_PROMPT,
     )
     return create_agent(
-        model=ChatOpenAI(model=AGENT_MODEL, temperature=0),
+        model=get_chat_model(AGENT_PROVIDER, AGENT_MODEL, temperature=0),
         tools=[retriever_tool],
         system_prompt=SYSTEM_PROMPT,
     )
@@ -129,7 +141,18 @@ def run_agent(agent, question):
     step the eval work suggested, arrived at from a different direction.
     """
     start = time.perf_counter()
-    result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+    result = agent.invoke(
+        {"messages": [{"role": "user", "content": question}]},
+        # The agent is where a trace earns its keep: the tool calls, their
+        # rewritten queries and the cost of each extra search are exactly what
+        # the searches-per-question count summarises away.
+        config={
+            "callbacks": callbacks(),
+            "run_name": "agent",
+            "tags": ["agent", AGENT_PROVIDER],
+            "metadata": {"provider": AGENT_PROVIDER, "model": AGENT_MODEL},
+        },
+    )
     elapsed = time.perf_counter() - start
 
     queries = [
@@ -148,7 +171,14 @@ def run_agent(agent, question):
 def run_chain(chain, question):
     """Same shape as run_agent. The chain always retrieves exactly once."""
     start = time.perf_counter()
-    answer = chain.invoke(question)
+    answer = chain.invoke(
+        question,
+        config={
+            "callbacks": callbacks(),
+            "run_name": "chain",
+            "tags": ["chain"],
+        },
+    )
     return {
         "answer": answer,
         "searches": 1,  # structural, not a choice
@@ -199,3 +229,4 @@ if __name__ == "__main__":
             "What is the capital of Portugal?",
         ],
     )
+    flush()

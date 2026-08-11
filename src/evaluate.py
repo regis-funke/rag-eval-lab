@@ -17,6 +17,7 @@ configuration.
 
 import argparse
 import asyncio
+import os
 import re
 import sys
 import time
@@ -25,12 +26,32 @@ from pathlib import Path
 
 from langchain_chroma import Chroma
 from langchain_core.output_parsers import StrOutputParser
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_openai import OpenAIEmbeddings
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 from ingest import chunk_documents, clean_documents, load_documents, timed  # noqa: E402
+from providers import DEFAULT_PROVIDER, describe, get_chat_model  # noqa: E402
 from query import PROMPT, format_docs  # noqa: E402
+from tracing import callbacks, flush  # noqa: E402
+
+
+def _trace_config(config_name, provider, model, question_id=None):
+    """LangChain config carrying tracing callbacks and filterable metadata.
+
+    The tags are what make a sweep readable in a tracing UI: without them every
+    run is one undifferentiated pile of generations and the per-configuration
+    cost comparison - the reason for tracing the sweep at all - cannot be made.
+    """
+    meta = {"config": config_name, "provider": provider, "model": model}
+    if question_id:
+        meta["question"] = question_id
+    return {
+        "callbacks": callbacks(),
+        "run_name": f"eval:{config_name}",
+        "tags": ["eval-sweep", config_name, provider],
+        "metadata": meta,
+    }
 
 REPO_ROOT = Path.cwd() if (Path.cwd() / "data").exists() else Path.cwd().parent
 QUESTIONS_FILE = REPO_ROOT / "evals" / "eval_questions.md"
@@ -43,6 +64,9 @@ RESULTS_DIR = REPO_ROOT / "evals" / "results"
 # Only vary one axis at a time. Comparing 600/k=4 against 1000/k=7 confounds
 # granularity with total context volume (k x chunk_size), and the result cannot
 # be attributed to either.
+#
+# `provider` is optional and defaults to OpenAI, so the four configurations
+# below are byte-for-byte the comparison they always were.
 #
 # These four are the sweep of 2026-08-06, kept so the result is reproducible.
 # emb-large-1000-k4 won 10/10 and is now the default in ingest.py and query.py;
@@ -81,6 +105,48 @@ CONFIGS = [
         "llm": "gpt-4o-mini",
     },
 ]
+
+# The generator sweep: same store, same k, same prompt, three providers. Every
+# entry keeps the winning retrieval settings, so the only thing that varies is
+# who writes the answer - which is what makes a difference here attributable to
+# the model rather than to the index.
+#
+# Model IDs are read from the environment because they are account-specific:
+# Bedrock IDs carry a cross-region inference prefix, and the Azure "model" is
+# really the deployment name chosen in AI Foundry. Copy them from the consoles.
+#
+#     python src/evaluate.py --sweep providers
+PROVIDER_CONFIGS = [
+    {
+        "name": "gen-openai",
+        "chunk_size": 1000,
+        "chunk_overlap": 150,
+        "embedding": "text-embedding-3-large",
+        "k": 4,
+        "provider": "openai",
+        "llm": os.environ.get("OPENAI_CHAT_MODEL", "gpt-4o-mini"),
+    },
+    {
+        "name": "gen-bedrock",
+        "chunk_size": 1000,
+        "chunk_overlap": 150,
+        "embedding": "text-embedding-3-large",
+        "k": 4,
+        "provider": "bedrock",
+        "llm": os.environ.get("BEDROCK_CHAT_MODEL", ""),
+    },
+    {
+        "name": "gen-azure",
+        "chunk_size": 1000,
+        "chunk_overlap": 150,
+        "embedding": "text-embedding-3-large",
+        "k": 4,
+        "provider": "azure",
+        "llm": os.environ.get("AZURE_CHAT_DEPLOYMENT", ""),
+    },
+]
+
+SWEEPS = {"retrieval": CONFIGS, "providers": PROVIDER_CONFIGS}
 
 
 def load_questions(path=QUESTIONS_FILE):
@@ -137,7 +203,7 @@ def get_store(chunk_size, chunk_overlap, embedding, pages):
         )
 
 
-def answer(question, db, k, llm_model):
+def answer(question, db, k, llm_model, provider=DEFAULT_PROVIDER, config_name=""):
     """Answer one question, returning the answer and the chunks behind it.
 
     Retrieval is done explicitly rather than inside an LCEL chain so the report
@@ -153,9 +219,13 @@ def answer(question, db, k, llm_model):
     docs = db.similarity_search(question, k=k)
     retrieval_s = time.perf_counter() - start
 
-    chain = PROMPT | ChatOpenAI(model=llm_model, temperature=0) | StrOutputParser()
+    llm = get_chat_model(provider, llm_model, temperature=0)
+    chain = PROMPT | llm | StrOutputParser()
     start = time.perf_counter()
-    text = chain.invoke({"context": format_docs(docs), "question": question})
+    text = chain.invoke(
+        {"context": format_docs(docs), "question": question},
+        config=_trace_config(config_name, provider, llm_model),
+    )
     generation_s = time.perf_counter() - start
 
     sources = [f"{d.metadata['source']} p.{d.metadata['page_label']}" for d in docs]
@@ -170,7 +240,9 @@ def answer(question, db, k, llm_model):
     }
 
 
-async def answer_async(question, db, k, llm_model):
+async def answer_async(
+    question, db, k, llm_model, provider=DEFAULT_PROVIDER, config_name=""
+):
     """Async mirror of answer(): same steps, same timings, awaited I/O.
 
     Kept as a separate function rather than making answer() async so the
@@ -182,9 +254,13 @@ async def answer_async(question, db, k, llm_model):
     docs = await db.asimilarity_search(question, k=k)
     retrieval_s = time.perf_counter() - start
 
-    chain = PROMPT | ChatOpenAI(model=llm_model, temperature=0) | StrOutputParser()
+    llm = get_chat_model(provider, llm_model, temperature=0)
+    chain = PROMPT | llm | StrOutputParser()
     start = time.perf_counter()
-    text = await chain.ainvoke({"context": format_docs(docs), "question": question})
+    text = await chain.ainvoke(
+        {"context": format_docs(docs), "question": question},
+        config=_trace_config(config_name, provider, llm_model),
+    )
     generation_s = time.perf_counter() - start
 
     sources = [f"{d.metadata['source']} p.{d.metadata['page_label']}" for d in docs]
@@ -197,15 +273,43 @@ async def answer_async(question, db, k, llm_model):
     }
 
 
-async def _answer_all(questions, db, k, llm_model, concurrency):
+async def _answer_all(questions, db, k, llm_model, concurrency, provider, config_name):
     """Answer one config's questions concurrently, order preserved."""
     sem = asyncio.Semaphore(concurrency)
 
     async def one(q):
         async with sem:
-            return await answer_async(q["text"], db, k, llm_model)
+            return await answer_async(
+                q["text"], db, k, llm_model, provider, config_name
+            )
 
     return list(await asyncio.gather(*(one(q) for q in questions)))
+
+
+def select_configs(configs):
+    """Drop configurations whose model ID is unset, and say which and why.
+
+    Filtering happens before the first call, which is the point: a sweep with
+    an unset AZURE_CHAT_DEPLOYMENT would otherwise pay for the OpenAI and
+    Bedrock columns and then fail on the third. Same principle as the
+    credential check in providers.py, applied to the sweep.
+
+    Skipping is deliberate rather than fatal. Provider accounts arrive one at a
+    time, and a two-provider comparison is a real result; it just has to be
+    reported as a two-provider comparison, which is why the skip is printed
+    rather than silent. Below two columns there is nothing to compare, so that
+    does stop the run.
+    """
+    runnable = [c for c in configs if c.get("llm")]
+    for c in configs:
+        if not c.get("llm"):
+            print(f"  skipping {c['name']}: no model ID set for this provider")
+    if len(runnable) < 2 and len(configs) > 1:
+        raise SystemExit(
+            "Fewer than two configurations are runnable - nothing to compare. "
+            "Set the missing environment variables (see PROVIDER_CONFIGS)."
+        )
+    return runnable
 
 
 def run(configs=CONFIGS, questions=None, concurrency=1):
@@ -220,6 +324,7 @@ def run(configs=CONFIGS, questions=None, concurrency=1):
     iterate cheaply, not to publish latencies.
     """
     questions = questions or load_questions()
+    configs = select_configs(configs)
     print(f"{len(questions)} questions x {len(configs)} configs")
 
     # Load and clean once: identical for every configuration, and re-reading the
@@ -233,18 +338,36 @@ def run(configs=CONFIGS, questions=None, concurrency=1):
         db = get_store(
             config["chunk_size"], config["chunk_overlap"], config["embedding"], pages
         )
+        provider = config.get("provider", DEFAULT_PROVIDER)
         with timed(f"  {config['name']} answers"):
             if concurrency == 1:
                 results[config["name"]] = [
-                    answer(q["text"], db, config["k"], config["llm"]) for q in questions
+                    answer(
+                        q["text"],
+                        db,
+                        config["k"],
+                        config["llm"],
+                        provider,
+                        config["name"],
+                    )
+                    for q in questions
                 ]
             else:
                 results[config["name"]] = asyncio.run(
                     _answer_all(
-                        questions, db, config["k"], config["llm"], concurrency
+                        questions,
+                        db,
+                        config["k"],
+                        config["llm"],
+                        concurrency,
+                        provider,
+                        config["name"],
                     )
                 )
 
+    # Traces batch in a background thread, so a sweep that finishes and exits
+    # immediately can drop the last of them.
+    flush()
     return questions, results
 
 
@@ -261,12 +384,17 @@ def write_report(questions, results, configs=CONFIGS, results_dir=RESULTS_DIR):
 
     lines = [f"# Eval run {stamp}", ""]
 
-    lines += ["## Configurations", "", "| name | chunk | overlap | embedding | k |"]
-    lines += ["|---|---|---|---|---|"]
+    lines += [
+        "## Configurations",
+        "",
+        "| name | chunk | overlap | embedding | k | generator |",
+        "|---|---|---|---|---|---|",
+    ]
     for c in configs:
         lines.append(
             f"| {c['name']} | {c['chunk_size']} | {c['chunk_overlap']} "
-            f"| {c['embedding']} | {c['k']} |"
+            f"| {c['embedding']} | {c['k']} "
+            f"| {describe(c.get('provider', DEFAULT_PROVIDER), c['llm'])} |"
         )
     lines.append("")
 
@@ -322,9 +450,19 @@ if __name__ == "__main__":
         help="Questions in flight per config. 1 = sequential, the setting for "
         "report numbers; higher trades timing comparability for wall clock.",
     )
+    parser.add_argument(
+        "--sweep",
+        choices=sorted(SWEEPS),
+        default="retrieval",
+        help="retrieval: the chunking/embedding/k comparison (default). "
+        "providers: same store and k, one column per model provider.",
+    )
     args = parser.parse_args()
 
+    # Filtered here rather than only inside run(), so the report is written
+    # against exactly the configurations that produced results.
+    configs = select_configs(SWEEPS[args.sweep])
     with timed("total"):
-        questions, results = run(concurrency=args.concurrency)
-        report = write_report(questions, results)
+        questions, results = run(configs=configs, concurrency=args.concurrency)
+        report = write_report(questions, results, configs=configs)
     print(f"\nReport: {report}")
