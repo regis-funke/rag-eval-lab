@@ -13,6 +13,14 @@ the model's answer text. The eval runs showed the model dropping page numbers
 and, once, inventing the range "p.2-3" by merging two chunks - fine for a human
 reader, useless as an API contract. Retrieval already knows exactly which
 chunks it returned, so the API reports those.
+
+The handler is async. A sync `def` would not be wrong - FastAPI runs those in a
+worker thread pool - but each in-flight request then pins a thread for the
+~1.5s the model takes to answer, and the pool size (40 by default) becomes the
+concurrency ceiling. `await` parks the request on the event loop instead, where
+a generation in flight costs nothing while it waits: the ceiling moves from a
+thread count to the OpenAI rate limit, which is where it belongs. Measured
+under concurrent load in docs/07-async-serving.md.
 """
 
 import sys
@@ -98,11 +106,14 @@ def health():
 
 
 @app.post("/ask", response_model=AskResponse)
-def ask(request: AskRequest):
+async def ask(request: AskRequest):
     db, chain = state["db"], state["chain"]
 
+    # Both awaits below release the event loop while I/O is in flight, so a
+    # second request proceeds while the first is waiting on the model. The
+    # timers still measure this request's own wait, same as the sync version.
     start = time.perf_counter()
-    hits = db.similarity_search_with_score(request.question, k=request.k)
+    hits = await db.asimilarity_search_with_score(request.question, k=request.k)
     retrieval_ms = int((time.perf_counter() - start) * 1000)
 
     if not hits:
@@ -111,7 +122,9 @@ def ask(request: AskRequest):
     docs = [doc for doc, _ in hits]
 
     start = time.perf_counter()
-    answer = chain.invoke({"context": format_docs(docs), "question": request.question})
+    answer = await chain.ainvoke(
+        {"context": format_docs(docs), "question": request.question}
+    )
     generation_ms = int((time.perf_counter() - start) * 1000)
 
     return AskResponse(

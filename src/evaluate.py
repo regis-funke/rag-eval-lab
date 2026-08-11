@@ -15,6 +15,8 @@ for configurations it has not seen. Every question costs one LLM call per
 configuration.
 """
 
+import argparse
+import asyncio
 import re
 import sys
 import time
@@ -168,8 +170,55 @@ def answer(question, db, k, llm_model):
     }
 
 
-def run(configs=CONFIGS, questions=None):
-    """Answer every question under every configuration."""
+async def answer_async(question, db, k, llm_model):
+    """Async mirror of answer(): same steps, same timings, awaited I/O.
+
+    Kept as a separate function rather than making answer() async so the
+    sequential path stays a plain function call - the report semantics of the
+    two paths differ (see run()) and hiding that behind one signature would
+    invite mixing them up.
+    """
+    start = time.perf_counter()
+    docs = await db.asimilarity_search(question, k=k)
+    retrieval_s = time.perf_counter() - start
+
+    chain = PROMPT | ChatOpenAI(model=llm_model, temperature=0) | StrOutputParser()
+    start = time.perf_counter()
+    text = await chain.ainvoke({"context": format_docs(docs), "question": question})
+    generation_s = time.perf_counter() - start
+
+    sources = [f"{d.metadata['source']} p.{d.metadata['page_label']}" for d in docs]
+    return {
+        "answer": text,
+        "sources": sources,
+        "retrieval_s": retrieval_s,
+        "generation_s": generation_s,
+        "context_chars": sum(len(d.page_content) for d in docs),
+    }
+
+
+async def _answer_all(questions, db, k, llm_model, concurrency):
+    """Answer one config's questions concurrently, order preserved."""
+    sem = asyncio.Semaphore(concurrency)
+
+    async def one(q):
+        async with sem:
+            return await answer_async(q["text"], db, k, llm_model)
+
+    return list(await asyncio.gather(*(one(q) for q in questions)))
+
+
+def run(configs=CONFIGS, questions=None, concurrency=1):
+    """Answer every question under every configuration.
+
+    concurrency=1 (the default) answers sequentially and is what report numbers
+    should be produced with: each question's retrieval and generation timings
+    then measure that call alone. Higher values run questions within a config
+    concurrently under a semaphore - the wall clock drops roughly by the
+    concurrency factor, but per-question timings start to include waiting on
+    shared rate limits, so they are no longer comparable across runs. Use it to
+    iterate cheaply, not to publish latencies.
+    """
     questions = questions or load_questions()
     print(f"{len(questions)} questions x {len(configs)} configs")
 
@@ -185,9 +234,16 @@ def run(configs=CONFIGS, questions=None):
             config["chunk_size"], config["chunk_overlap"], config["embedding"], pages
         )
         with timed(f"  {config['name']} answers"):
-            results[config["name"]] = [
-                answer(q["text"], db, config["k"], config["llm"]) for q in questions
-            ]
+            if concurrency == 1:
+                results[config["name"]] = [
+                    answer(q["text"], db, config["k"], config["llm"]) for q in questions
+                ]
+            else:
+                results[config["name"]] = asyncio.run(
+                    _answer_all(
+                        questions, db, config["k"], config["llm"], concurrency
+                    )
+                )
 
     return questions, results
 
@@ -258,7 +314,17 @@ def write_report(questions, results, configs=CONFIGS, results_dir=RESULTS_DIR):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=1,
+        help="Questions in flight per config. 1 = sequential, the setting for "
+        "report numbers; higher trades timing comparability for wall clock.",
+    )
+    args = parser.parse_args()
+
     with timed("total"):
-        questions, results = run()
+        questions, results = run(concurrency=args.concurrency)
         report = write_report(questions, results)
     print(f"\nReport: {report}")

@@ -40,6 +40,7 @@ are known and queued, not omissions.
 | Groundedness and refusal | three-outcome prompt, refusals verified not assumed | [04](docs/04-prompt-and-cleaning.md) |
 | Agentic orchestration | LangGraph agent benchmarked against the fixed chain | [`src/agent.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent.py) · [05](docs/05-chain-vs-agent.md) |
 | Serving | FastAPI `POST /ask`, sources from retrieval metadata | [`src/api.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/api.py) |
+| Async serving | awaited retrieval + generation; concurrent eval option with sequential default for report numbers | [`src/api.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/api.py) · [07](docs/07-async-serving.md) |
 | Negative results kept | MMR rejected; two conclusions reversed on evidence | [03](docs/03-mmr-rejected.md) · [06](docs/06-revised-conclusions.md) |
 | Structured outputs (schema-enforced) | *queued* | — |
 | Tracing and observability | *queued* | — |
@@ -216,6 +217,7 @@ Each page is one decision, what was measured, and what it ruled out.
 | [04 — Prompt and cleaning](docs/04-prompt-and-cleaning.md) | Three-outcome groundedness; the `fi` ligature bug |
 | [05 — Chain vs. agent](docs/05-chain-vs-agent.md) | What retrieval discretion buys, and what it costs |
 | [06 — Revised conclusions](docs/06-revised-conclusions.md) | Two reversals, and the current known limitations |
+| [07 — Async serving](docs/07-async-serving.md) | Where the concurrency ceiling belongs; why report timings stay sequential |
 
 ## Layout
 
