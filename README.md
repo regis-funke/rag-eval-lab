@@ -34,12 +34,12 @@ are known and queued, not omissions.
 
 | Claim | Evidence | Where |
 |---|---|---|
-| RAG over a real corpus | 219 pages → 872 chunks, LaTeX-aware cleaning | [`src/ingest.py`](src/ingest.py) · [04](docs/04-prompt-and-cleaning.md) |
-| Retrieval evaluation | ten-question set, graded, swept per configuration | [`evals/`](evals/) · [`src/evaluate.py`](src/evaluate.py) |
+| RAG over a real corpus | 219 pages → 872 chunks, LaTeX-aware cleaning | [`src/ingest.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/ingest.py) · [04](docs/04-prompt-and-cleaning.md) |
+| Retrieval evaluation | ten-question set, graded, swept per configuration | [`evals/`](https://github.com/regis-funke/rag-eval-lab/tree/main/evals) · [`src/evaluate.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/evaluate.py) |
 | Measured parameter choice | embedding model, chunk size, `k`, MMR | [01](docs/01-embedding-model.md) · [02](docs/02-chunking-and-depth.md) · [03](docs/03-mmr-rejected.md) |
 | Groundedness and refusal | three-outcome prompt, refusals verified not assumed | [04](docs/04-prompt-and-cleaning.md) |
-| Agentic orchestration | LangGraph agent benchmarked against the fixed chain | [`src/agent.py`](src/agent.py) · [05](docs/05-chain-vs-agent.md) |
-| Serving | FastAPI `POST /ask`, sources from retrieval metadata | [`src/api.py`](src/api.py) |
+| Agentic orchestration | LangGraph agent benchmarked against the fixed chain | [`src/agent.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent.py) · [05](docs/05-chain-vs-agent.md) |
+| Serving | FastAPI `POST /ask`, sources from retrieval metadata | [`src/api.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/api.py) |
 | Negative results kept | MMR rejected; two conclusions reversed on evidence | [03](docs/03-mmr-rejected.md) · [06](docs/06-revised-conclusions.md) |
 | Structured outputs (schema-enforced) | *queued* | — |
 | Tracing and observability | *queued* | — |

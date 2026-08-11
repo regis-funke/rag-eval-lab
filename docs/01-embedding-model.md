@@ -6,7 +6,7 @@ had absorbed far more tuning effort.
 
 Measured on the ten-question eval set in [`../evals/eval_questions.md`](../evals/eval_questions.md),
 with expected answers verified against the source PDFs. Full answers per
-configuration are in [`../evals/results/`](../evals/results/).
+configuration are in [`../evals/results/`](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results).
 
 | Configuration | Score |
 |---|---|
