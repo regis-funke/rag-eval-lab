@@ -1,7 +1,7 @@
 """Evaluation harness: run the eval set across several configurations.
 
 Builds (and caches) one vector store per distinct chunking/embedding setting,
-answers every question in eval_questions.md under each configuration, and writes
+answers every question in evals/eval_questions.md under each configuration, writes
 a markdown report grouping answers by question so they can be read side by side.
 
 Usage:
@@ -31,9 +31,9 @@ from ingest import chunk_documents, clean_documents, load_documents, timed  # no
 from query import PROMPT, format_docs  # noqa: E402
 
 REPO_ROOT = Path.cwd() if (Path.cwd() / "data").exists() else Path.cwd().parent
-QUESTIONS_FILE = REPO_ROOT / "eval_questions.md"
+QUESTIONS_FILE = REPO_ROOT / "evals" / "eval_questions.md"
 STORE_CACHE = REPO_ROOT / "eval_stores"
-RESULTS_DIR = REPO_ROOT / "eval_results"
+RESULTS_DIR = REPO_ROOT / "evals" / "results"
 
 # Each entry is one configuration to compare. `name` is used as the column
 # heading in the report and as the cache key, so keep it short and unique.
@@ -44,7 +44,7 @@ RESULTS_DIR = REPO_ROOT / "eval_results"
 #
 # These four are the sweep of 2026-08-06, kept so the result is reproducible.
 # emb-large-1000-k4 won 10/10 and is now the default in ingest.py and query.py;
-# see the Results section of eval_questions.md.
+# see the Results section of evals/eval_questions.md.
 CONFIGS = [
     {
         "name": "base-1000-k4",
@@ -82,7 +82,7 @@ CONFIGS = [
 
 
 def load_questions(path=QUESTIONS_FILE):
-    """Parse questions out of eval_questions.md.
+    """Parse questions out of evals/eval_questions.md.
 
     The markdown file is the single source of truth. Keeping a second copy of
     the questions in this script would let the two drift apart, which is exactly

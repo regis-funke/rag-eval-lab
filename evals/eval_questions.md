@@ -182,7 +182,7 @@ allow partial answers, this question is what confirmed refusals still worked.
 
 ## Results
 
-### Sweep, 2026-08-06 (`eval_results/eval_2026-08-06_1925.md`)
+### Sweep, 2026-08-06 (`results/eval_2026-08-06_1925.md`)
 
 All four configurations used gpt-4o-mini at temperature 0.
 

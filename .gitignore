@@ -6,3 +6,7 @@ __pycache__/
 data/
 .DS_Store
 .vscode/
+
+# Local working notes, not part of the public repo
+PLAN.md
+PROVIDER_SWAP_PLAN.md
