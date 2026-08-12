@@ -41,12 +41,14 @@ are known and queued, not omissions.
 | Agentic orchestration | LangGraph agent benchmarked against the fixed chain | [`src/agent.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent.py) · [05](docs/05-chain-vs-agent.md) |
 | Serving | FastAPI `POST /ask`, sources from retrieval metadata | [`src/api.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/api.py) |
 | Async serving | awaited retrieval + generation; concurrent eval option with sequential default for report numbers | [`src/api.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/api.py) · [07](docs/07-async-serving.md) |
-| Multi-provider (Bedrock, Azure OpenAI) | one factory, four call sites, generator-only swap | [`src/providers.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/providers.py) · [08](docs/08-providers.md) |
-| Negative results kept | MMR rejected; two conclusions reversed on evidence | [03](docs/03-mmr-rejected.md) · [06](docs/06-revised-conclusions.md) |
-| Tracing and observability | optional Langfuse on chain, agent, API and sweep; tagged per configuration | [`src/tracing.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/tracing.py) · [09](docs/09-tracing.md) |
-| Structured outputs (schema-enforced) | *queued* | — |
+| Multi-provider (Bedrock, Azure OpenAI) | one factory, four call sites, generator-only swap; OpenAI vs Bedrock measured over four runs | [`src/providers.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/providers.py) · [08](docs/08-providers.md) |
+| Reproducibility as method | same configuration run four times; two failures reproduce 4/4, one earlier claim about randomness did not survive | [08](docs/08-providers.md) |
+| Negative results kept | MMR rejected; reversals left in place, including a measurement error and a hypothetical that flattered its own conclusion | [03](docs/03-mmr-rejected.md) · [06](docs/06-revised-conclusions.md) · [08](docs/08-providers.md) · [09](docs/09-tracing.md) |
+| Tracing and observability | optional Langfuse on chain, agent, API and sweep, tagged per configuration; cost per answer measured, and this page's own prediction refuted | [`src/tracing.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/tracing.py) · [09](docs/09-tracing.md) |
+| Structured outputs (schema-enforced) | Pydantic verdicts via the provider's JSON-schema mode, not prompt-instructed JSON | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) |
+| LLM-as-a-judge evaluation | two judges, groundedness and correctness, validated against hand grades: 90% agreement, and the misses are the interesting part | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) · [judged reports](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results) |
 | Hybrid retrieval and reranking | *queued* | — |
-| LLM-as-a-judge evaluation | *queued* | — |
+| Judge write-up (docs/10) | *pending* — the run is done, the page is not written | — |
 
 ## Example
 
@@ -218,8 +220,8 @@ Each page is one decision, what was measured, and what it ruled out.
 | [05 — Chain vs. agent](docs/05-chain-vs-agent.md) | What retrieval discretion buys, and what it costs |
 | [06 — Revised conclusions](docs/06-revised-conclusions.md) | Two reversals, and the current known limitations |
 | [07 — Async serving](docs/07-async-serving.md) | Where the concurrency ceiling belongs; why report timings stay sequential |
-| [08 — Three providers](docs/08-providers.md) | Swapping the generator without moving the embeddings; the Knowledge Bases cost trap |
-| [09 — Tracing](docs/09-tracing.md) | Cost per answer, the one axis the harness was estimating rather than measuring |
+| [08 — Three providers](docs/08-providers.md) | Swapping the generator without moving the embeddings; what four runs show that one cannot |
+| [09 — Tracing](docs/09-tracing.md) | Cost per answer, and why the answer inverts between two models reading identical context |
 
 ## Layout
 

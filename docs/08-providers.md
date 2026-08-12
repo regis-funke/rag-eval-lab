@@ -87,24 +87,37 @@ difference is three orders of magnitude in monthly cost.
 
 ## Measurement
 
-Two runs of 2026-08-11, `eval_2026-08-11_2038.md` and `_2051.md`, kept because
-they disagree. Same store, same k=4, same prompt, ten-question eval set, so
-every difference below is the generator. Azure was skipped: no deployment yet,
-and the sweep says so rather than refusing to run.
+Four runs: `eval_2026-08-11_2038.md` and `_2051.md`, then
+`eval_2026-08-12_1203.md` and `_1251.md`. Same store, same k=4, same prompt,
+ten-question eval set, so every difference below is the generator. Azure was
+skipped: no deployment yet, and the sweep says so rather than refusing to run.
 
-Both runs are untraced; the cost columns docs/09 adds are still pending.
+Runs 1 and 2 are untraced. Runs 3 and 4 carry the token counts, and run 4 the
+cost, in docs/09.
 
-| | refusals held | citation blocks left empty | generation (mean) |
+| | refusals held (4 runs) | Q5 citation | generation, runs 1 / 3 / 4 |
 |---|---|---|---|
-| openai:gpt-4o-mini | 2 / 2 | 1 (invented `p.2-3`, run 2) | 1.35s |
-| bedrock:eu.amazon.nova-2-lite-v1:0 | 2 / 2 | 0 | 1.31s |
+| openai:gpt-4o-mini | 8 / 8 | degraded 4 / 4 | 1.35s / 2.13s / 1.34s |
+| bedrock:eu.amazon.nova-2-lite-v1:0 | 8 / 8 | clean 4 / 4 | 1.31s / 1.53s / 1.78s |
 | azure | *not run* | | |
 
-Generation latency is a tie. **Retrieval latency is not a provider difference
-and should not be read as one** — the two columns run identical code against
-one store, and the 0.43s versus 0.22s mean is cold start on whichever column
-runs first. It stays in the table as a reminder that a number can be real and
-still mean nothing.
+**Generation latency has now produced a tie, an ordering and its reverse.** Run
+1 was a tie. In run 3 `gpt-4o-mini` was slower, 2.13s to 1.53s. In run 4, an
+hour later on identical inputs, it was faster, 1.34s to 1.78s. Ten questions do
+not measure the latency of a hosted endpoint, and three inconsistent results
+are the local evidence for that.
+
+**Retrieval latency is not a provider difference at all and should not be read
+as one.** The two columns run identical code against one store. The 0.48s
+versus 0.21s mean in run 3 is cold start on whichever column runs first: drop
+the two warm-up questions and it is 0.23s versus 0.20s. It stays in the reports
+as a reminder that a number can be real and still mean nothing.
+
+Nova's answers run **2.2x to 2.4x longer** than `gpt-4o-mini`'s, measured in
+runs 3 and 4 in both tokens and characters. That is the number behind "wordier"
+below. It costs more than the ratio suggests, because Nova prices output at 8.4
+times its input where `gpt-4o-mini` charges 4 times: docs/09 has the split, and
+the answer is that Nova is **4.8x more expensive per answer** here.
 
 ### Grounding holds on both, and that is the headline
 
@@ -125,7 +138,7 @@ The report was read through a filter that stripped lines beginning with `- ` in
 order to hide the `<details>` blocks listing retrieved chunks. Nova formats its
 citations as bullet lists. The filter deleted the citations, the citations then
 appeared to be missing, and the missing citations were written up as a property
-of the model. Nova had cited its sources correctly in every answer, in both
+of the model. Nova had cited its sources correctly in every answer, in all four
 runs.
 
 The lesson generalises past this repo: the reading tool sat between the
@@ -135,24 +148,46 @@ was caught only because a second run was pasted in raw, unfiltered, and the
 that same filter, which is why the surviving claims below were re-checked
 against the raw files by string match rather than by eye.
 
-### Citation slips are real, and they are the other provider's
+### Citation slips are real, they are one provider's, and they are always Q5
 
-`gpt-4o-mini`, run 2, Q5: `(Source: BERT-….pdf p.2-3)`. There is no page 2-3.
-The model merged two retrieved chunks, one from page 2 and one from page 3, and
-rendered the pair as a range. This is the exact failure that made `src/api.py`
-build `sources` from retrieval metadata rather than parsing the answer text,
-and it reappeared here spontaneously — from the provider that had been clean in
-run 1, on a question it answered correctly in run 1.
+`gpt-4o-mini`'s citation on Q5 has been wrong in **all four runs**, in two
+different ways:
 
-That is a stronger argument for the design than a per-provider slip count would
-have been. Prose citations are not unreliable in a way that can be attributed
-to a vendor and then avoided by choosing a better one. They are unreliable
-run to run, at temperature 0, on the same input. Retrieval metadata is not.
+| run | `gpt-4o-mini`, Q5 citation |
+|---|---|
+| 1 (2038) | `(Source: BERT-….pdf)` — document, no page |
+| 2 (2051) | `(Source: BERT-….pdf p.2-3)` — a page range that does not exist |
+| 3 (1203) | `(Source: BERT-….pdf)` — document, no page |
+| 4 (1251) | `(Source: BERT-….pdf)` — document, no page |
 
-### One groundedness leak, and it is Nova's
+Nova cited document and page correctly on every question in every run.
 
-Q6 asks which approach freezes pre-trained weights, LoRA or BERT fine-tuning.
-The retrieved context covers LoRA and says nothing about BERT fine-tuning.
+Q5 is the cross-reference trap: *how does BERT's pre-training objective differ
+from GPT's*. The answer legitimately rests on several chunks from different
+pages, and that is exactly where this model's prose citation gives way. Three
+times it dropped the page rather than choose between them. Once it merged
+pages 2 and 3 into the range `p.2-3`, which reads like a citation and is not
+one.
+
+An earlier draft of this page called the slips unpredictable, on the evidence
+of two runs. Four runs say the opposite and say something more useful: the
+failure is **a function of the question**, not of the run. It appears whenever
+one answer has to cite several pages at once, and it is reproducible enough to
+be demonstrated on demand.
+
+That is a stronger argument for `src/api.py` than unpredictability was. If
+prose citations failed randomly, better prompting or a better model might fix
+them. They fail structurally, on the questions where a citation is most load
+bearing, from the more accurate of the two models. Retrieval already knows
+exactly which chunks it returned, and `sources` is built from that metadata
+rather than parsed out of the answer, which is why the API is unaffected by
+everything in this table.
+
+### Two groundedness leaks, both Nova's
+
+**Q6, in four runs out of four.** The question asks which approach freezes
+pre-trained weights, LoRA or BERT fine-tuning. The retrieved context covers
+LoRA and says nothing about BERT fine-tuning.
 
 - `gpt-4o-mini`: answers the LoRA half, then states that BERT fine-tuning is
   not in the context and it cannot say.
@@ -161,32 +196,61 @@ The retrieved context covers LoRA and says nothing about BERT fine-tuning.
   true, is not in the context, and is therefore exactly what the prompt
   forbids.
 
-Structural grounding stops a model answering a question it was given no
-context for. It does not stop a model padding a partially-supported answer
-with what it already knows. That is a narrower guarantee than "the chain
-cannot answer from memory", and this run is what narrowed it.
+**Q5, in two runs out of four, and this one is worse.** Nova's answer to the
+BERT-versus-GPT question includes: "GPT introduces `[SEP]` and `[CLS]` tokens
+only at fine-tuning time." That sentence is true, and it is in the BERT paper —
+on **page 14**. The chunks retrieved for Q5 are pages 2 and 3.
+
+So the model is not hallucinating. It is reciting the source document from
+memory, and the retrieval it was handed had nothing to do with that claim. The
+answer cites the right document, states a correct fact, and reads as
+well-grounded; nothing in it distinguishes *this came from your context* from
+*I happen to know this paper*. It was found by checking a claim against the
+PDF rather than against the answer, which is the only way it could have been
+found.
+
+Structural grounding stops a model answering a question it was given no context
+for. It does not stop a model padding a partially-supported answer with what it
+already knows, and it does not stop a model quoting the very document under
+retrieval from parametric memory. That is a considerably narrower guarantee
+than "the chain cannot answer from memory", and these runs are what narrowed
+it.
 
 ### What reproduced and what did not
 
-Two runs, identical configuration, temperature 0:
+Four runs, identical configuration, temperature 0:
 
-| observation | run 1 (2038) | run 2 (2051) |
-|---|---|---|
-| refusals held, both questions, both providers | yes | yes |
-| Nova pads Q6 from outside the context | yes | yes |
-| `gpt-4o-mini` invents the range `p.2-3` | no | yes |
-| answer wording and length | — | differs throughout |
+| observation | run 1 (2038) | run 2 (2051) | run 3 (1203) | run 4 (1251) |
+|---|---|---|---|---|
+| refusals held, both questions, both providers | yes | yes | yes | yes |
+| Nova pads Q6 from outside the context | yes | yes | yes | yes |
+| Nova recites p.14 on Q5, from pages 2–3 of context | no | no | yes | yes |
+| `gpt-4o-mini`'s Q5 citation is degraded | yes | yes | yes | yes |
+| ...by inventing the range `p.2-3` | no | yes | no | no |
+| every answer cites its document, both providers | yes | yes | yes | yes |
+| answer wording and length | — | differs throughout | differs | differs |
 
 Temperature 0 makes sampling deterministic given identical inputs. It does not
-make a hosted endpoint deterministic across runs, and this pair of reports is
-the local evidence for that. Anything observed once here is an anecdote; the
-groundedness leak, seen twice, is the only single-run claim on this page that
-earned the word "finding".
+make a hosted endpoint deterministic across runs, and the wording moves every
+time. What does not move is more interesting than what does.
 
-A boring result would still have been a result. This one is not boring: same
-retrieval, same prompt, comparable latency and comparable correctness, but both
-providers fail in the answer text rather than in the pipeline, and neither
-fails the same way twice.
+**Two failures reproduce in all four runs, and neither is random.** Nova pads
+Q6 from outside the context. `gpt-4o-mini` degrades its citation on Q5. Both
+are properties of a specific model meeting a specific question shape — a
+partially-supported comparison in one case, a multi-page answer in the other —
+and both were invisible until the same configuration was run four times.
+
+A third failure, Nova reciting page 14 on Q5, appears in half the runs and was
+found a different way: not by comparing runs, but by checking a claim in an
+answer against the source PDF. Grading against the retrieved chunk list alone
+would have passed it, because the claim is true and the document cited is
+correct. Some leaks are only visible from outside the report.
+
+That is the argument for running an eval set more than once. A single run
+produces ten answers and no way to tell a property from an accident. The first
+two runs here disagreed about the page range and led to a claim about
+randomness that four runs then reversed. Everything on this page that survived
+did so by repeating.
 
 ## The question worth staying up for
 
