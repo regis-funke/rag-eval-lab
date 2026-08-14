@@ -46,9 +46,9 @@ are known and queued, not omissions.
 | Negative results kept | MMR rejected; reversals left in place, including a measurement error and a hypothetical that flattered its own conclusion | [03](docs/03-mmr-rejected.md) · [06](docs/06-revised-conclusions.md) · [08](docs/08-providers.md) · [09](docs/09-tracing.md) |
 | Tracing and observability | optional Langfuse on chain, agent, API and sweep, tagged per configuration; cost per answer measured, and this page's own prediction refuted | [`src/tracing.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/tracing.py) · [09](docs/09-tracing.md) |
 | Structured outputs (schema-enforced) | Pydantic verdicts via the provider's JSON-schema mode, not prompt-instructed JSON | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) |
-| LLM-as-a-judge evaluation | two judges, groundedness and correctness, validated against hand grades: 90% agreement, and the misses are the interesting part | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) · [judged reports](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results) |
+| LLM-as-a-judge evaluation | two judges, blind to each other's input, validated against hand grades: groundedness 18/20 twice, correctness 17/20 then 16/20 — and the misses are the interesting part | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) · [10](docs/10-judging-the-judge.md) · [judged reports](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results) |
+| The two judges disagree by design | the model that stayed in context scored *worse* on answer quality than the one that leaked from memory, so optimising on quality alone tunes a system toward ungrounded output | [10](docs/10-judging-the-judge.md) |
 | Hybrid retrieval and reranking | *queued* | — |
-| Judge write-up (docs/10) | *pending* — the run is done, the page is not written | — |
 
 ## Example
 
@@ -222,6 +222,7 @@ Each page is one decision, what was measured, and what it ruled out.
 | [07 — Async serving](docs/07-async-serving.md) | Where the concurrency ceiling belongs; why report timings stay sequential |
 | [08 — Three providers](docs/08-providers.md) | Swapping the generator without moving the embeddings; what four runs show that one cannot |
 | [09 — Tracing](docs/09-tracing.md) | Cost per answer, and why the answer inverts between two models reading identical context |
+| [10 — Judging the judge](docs/10-judging-the-judge.md) | Two judges that reward opposite behaviour, and the leak neither of them catches |
 
 ## Layout
 
@@ -233,10 +234,14 @@ Each page is one decision, what was measured, and what it ruled out.
 │   ├── query.py          # retrieval preview + retrieve-then-answer chain
 │   ├── evaluate.py       # sweep configurations, write a graded report
 │   ├── api.py            # FastAPI wrapper: POST /ask
-│   └── agent.py          # LangGraph agent, compared against the chain
+│   ├── agent.py          # LangGraph agent, compared against the chain
+│   ├── providers.py      # (provider, model) factory — generator only
+│   ├── tracing.py        # optional Langfuse callbacks, off unless configured
+│   ├── judge.py          # two judges over a saved report, and their disagreements
+│   └── load_test.py      # concurrency check behind docs/07
 ├── evals/
 │   ├── eval_questions.md # the ten-question set, rubric and expected answers
-│   └── results/          # generated reports, one per sweep
+│   └── results/          # generated reports, one per sweep and per judging
 ├── docs/                 # one page per decision, listed above
 ├── chroma_db/            # vector store (gitignored, rebuildable)
 └── requirements.txt
