@@ -27,3 +27,13 @@ langchain-aws==1.7.0
 # Phase 9: tracing. Optional - src/tracing.py returns no callbacks when the
 # Langfuse keys are unset, so the pipeline runs without this installed.
 langfuse==4.14.4
+
+# Phase 11: MCP server (src/mcp_server.py). Written against mcp 2.x, where
+# FastMCP became MCPServer. httpx arrives with mcp but is pinned because
+# ask_papers uses it directly.
+mcp==2.3.0
+httpx==0.29.0
+
+# Tests (tests/). The async tests run on anyio's pytest plugin, which comes
+# with mcp, so no pytest-asyncio.
+pytest==9.2.0
