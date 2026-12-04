@@ -48,6 +48,8 @@ are known and queued, not omissions.
 | Structured outputs (schema-enforced) | Pydantic verdicts via the provider's JSON-schema mode, not prompt-instructed JSON | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) |
 | LLM-as-a-judge evaluation | two judges, blind to each other's input, validated against hand grades: groundedness 18/20 twice, correctness 17/20 then 16/20 — and the misses are the interesting part | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) · [10](docs/10-judging-the-judge.md) · [judged reports](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results) |
 | The two judges disagree by design | the model that stayed in context scored *worse* on answer quality than the one that leaked from memory, so optimising on quality alone tunes a system toward ungrounded output | [10](docs/10-judging-the-judge.md) |
+| MCP server and client | three tools on the official SDK (mcp 2.x), one wrapping `POST /ask`; the docs/05 agent as MCP client; measured against the in-code tool over 4 runs × 22 questions: transport costs nothing measurable, `list_papers` takes corpus questions from 13/20 to 20/20 | [`src/mcp_server.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/mcp_server.py) · [`src/agent_mcp.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent_mcp.py) · [11](docs/11-mcp.md) |
+| Tested (pytest) | MCP tools and client adapter, error paths included; in-memory server, no key or API needed | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) |
 | Hybrid retrieval and reranking | *queued* | — |
 
 ## Example
@@ -166,7 +168,13 @@ python src/ingest.py     # build the vector store (~1 min, a few cents)
 python src/query.py      # ask the built-in test questions
 python src/evaluate.py   # sweep configurations over the eval set
 python src/agent.py      # chain vs. agent, side by side
+python src/mcp_server.py # MCP server over stdio, for any MCP client
+python src/agent_mcp.py  # the agent with its tools fetched over MCP
 ```
+
+`ask_papers`, and with it `agent_mcp.py` and `evaluate_mcp.py`, call the API,
+so start `uvicorn src.api:app` first. Tests: `pytest` (no key, store or API
+needed).
 
 `ingest.py` deletes and rebuilds the store on every run, so the index on disk
 always matches the settings in the file.
@@ -223,6 +231,7 @@ Each page is one decision, what was measured, and what it ruled out.
 | [08 — Three providers](docs/08-providers.md) | Swapping the generator without moving the embeddings; what four runs show that one cannot |
 | [09 — Tracing](docs/09-tracing.md) | Cost per answer, and why the answer inverts between two models reading identical context |
 | [10 — Judging the judge](docs/10-judging-the-judge.md) | Two judges that reward opposite behaviour, and the leak neither of them catches |
+| [11 — MCP](docs/11-mcp.md) | The pipeline as an MCP server; what the transport changes, and what a choice of tools changes |
 
 ## Layout
 
@@ -238,10 +247,15 @@ Each page is one decision, what was measured, and what it ruled out.
 │   ├── providers.py      # (provider, model) factory — generator only
 │   ├── tracing.py        # optional Langfuse callbacks, off unless configured
 │   ├── judge.py          # two judges over a saved report, and their disagreements
+│   ├── mcp_server.py     # MCP server: list_papers, search_papers, ask_papers (-> POST /ask)
+│   ├── agent_mcp.py      # agent.py's agent as an MCP client, via a thin adapter
+│   ├── evaluate_mcp.py   # direct vs. MCP agent: answers, tool choice, latency
 │   └── load_test.py      # concurrency check behind docs/07
 ├── evals/
 │   ├── eval_questions.md # the ten-question set, rubric and expected answers
+│   ├── tool_choice_questions.md # out-of-corpus, about-the-corpus, small talk
 │   └── results/          # generated reports, one per sweep and per judging
+├── tests/                # pytest: MCP tools and client adapter
 ├── docs/                 # one page per decision, listed above
 ├── chroma_db/            # vector store (gitignored, rebuildable)
 └── requirements.txt

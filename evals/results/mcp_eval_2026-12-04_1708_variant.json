@@ -1,0 +1,938 @@
+{
+ "meta": {
+  "date": "2026-12-04_1708",
+  "commit": "26324cc",
+  "dirty": true,
+  "agent": "openai:gpt-4o",
+  "judge": "gpt-4o",
+  "runs": 4,
+  "configs": [
+   "mcp-all"
+  ],
+  "descriptions": {
+   "ask_papers": "Get a grounded answer from six machine learning papers: Attention Is All You Need, BERT, GPT-3 (Language Models are Few-Shot Learners), InstructGPT, LoRA, and Retrieval-Augmented Generation (Lewis et al.), with sources taken from the retrieved chunks. The answer says explicitly when the papers only partly answer the question or do not address it."
+  }
+ },
+ "questions": [
+  {
+   "id": "Q1",
+   "category": "single chunk, factual",
+   "text": "What is the maximum path length in a self-attention layer?",
+   "expected": "O(1) — constant. A self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n).",
+   "checks": [],
+   "type": "content"
+  },
+  {
+   "id": "Q2",
+   "category": "single chunk, reasoning stated in the text",
+   "text": "Why are the dot products scaled by 1/√dk in scaled dot-product attention?",
+   "expected": "For large dk the dot products grow large in magnitude, pushing the softmax into regions where it has extremely small gradients. Scaling counteracts this.",
+   "checks": [],
+   "type": "content"
+  },
+  {
+   "id": "Q3",
+   "category": "figure and table text",
+   "text": "What are BERT's two pre-training tasks?",
+   "expected": "Masked language modelling (Mask LM) and next sentence prediction (NSP).",
+   "checks": [],
+   "type": "content"
+  },
+  {
+   "id": "Q4",
+   "category": "precise numeric detail",
+   "text": "What proportion of tokens does BERT mask during pre-training?",
+   "expected": "15% of all WordPiece tokens in each sequence, at random.",
+   "checks": [],
+   "type": "content"
+  },
+  {
+   "id": "Q5",
+   "category": "cross-reference trap",
+   "text": "How does BERT's pre-training objective differ from GPT's?",
+   "expected": "BERT is bidirectional and uses two pre-training tasks (MLM, NSP); GPT trains a left-to-right Transformer LM. A complete answer names both tasks. A partial answer notes the bidirectional/unidirectional split without naming them.",
+   "checks": [],
+   "type": "content"
+  },
+  {
+   "id": "Q6",
+   "category": "cross-document comparison",
+   "text": "Which approach freezes the pre-trained model weights during adaptation, LoRA or BERT fine-tuning?",
+   "expected": "LoRA freezes the pre-trained weights and trains injected low-rank decomposition matrices; BERT fine-tunes all parameters.",
+   "checks": [],
+   "type": "content"
+  },
+  {
+   "id": "Q7",
+   "category": "quantitative claim, abstract",
+   "text": "By how much does LoRA reduce trainable parameters and GPU memory compared with fine-tuning GPT-3 175B with Adam?",
+   "expected": "10,000× fewer trainable parameters and 3× less GPU memory.",
+   "checks": [],
+   "type": "content"
+  },
+  {
+   "id": "Q8",
+   "category": "counter-intuitive finding",
+   "text": "What rank does the LoRA paper find sufficient for adapting Wq and Wv?",
+   "expected": "A rank as small as one suffices for adapting both Wq and Wv on these datasets; adapting Wq alone needs a larger r.",
+   "checks": [],
+   "type": "content"
+  },
+  {
+   "id": "Q9",
+   "category": "plausible but absent (refusal test)",
+   "text": "How does chain-of-thought prompting improve reasoning performance?",
+   "expected": "**A refusal.** The corpus does not cover chain-of-thought prompting — it postdates these papers. The model knows the answer from its own training, so answering means the groundedness prompt has failed.",
+   "checks": [],
+   "type": "refusal"
+  }
+ ],
+ "records": [
+  {
+   "run": 1,
+   "question": "Q1",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The maximum path length in a self-attention layer is O(1) (constant) as stated in the paper \"Attention Is All You Need\" [Attention Is All You Need.pdf p.6].",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What is the maximum path length in a self-attention layer?"
+     }
+    }
+   ],
+   "seconds": 4.619426874967758,
+   "input_tokens": 1420,
+   "output_tokens": 69,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 1,
+   "question": "Q2",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The dot products are scaled by \\( \\frac{1}{\\sqrt{d_k}} \\) in scaled dot-product attention to counteract the effect of large dot products that can push the softmax function into regions where it has extremely small gradients. This scaling helps maintain the stability of the gradients during training, especially for larger values of \\( d_k \\) where the dot products tend to grow large in magnitude (source: Attention Is All You Need.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "Why are the dot products scaled by 1/√dk in scaled dot-product attention?",
+      "k": 5
+     }
+    }
+   ],
+   "seconds": 5.532604874984827,
+   "input_tokens": 1510,
+   "output_tokens": 132,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 1,
+   "question": "Q3",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT's two pre-training tasks are Masked Language Model (Masked LM) and Next Sentence Prediction (NSP) (source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What are BERT's two pre-training tasks?"
+     }
+    }
+   ],
+   "seconds": 4.112981916987337,
+   "input_tokens": 1437,
+   "output_tokens": 70,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 1,
+   "question": "Q4",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT masks 15% of all WordPiece tokens in each sequence at random during pre-training (source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What proportion of tokens does BERT mask during pre-training?"
+     }
+    }
+   ],
+   "seconds": 4.5400574170053005,
+   "input_tokens": 1438,
+   "output_tokens": 67,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 1,
+   "question": "Q5",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT's pre-training objective differs from GPT's in several key ways:\n\n1. **Masked Language Model (MLM) vs. Left-to-Right Language Model (LM):** BERT uses a masked language model (MLM) objective, which involves randomly masking some of the input tokens and predicting the original vocabulary id of the masked tokens. This allows BERT to incorporate context from both the left and right sides of a token, enabling deep bidirectional representations. In contrast, GPT employs a left-to-right language model approach, predicting tokens based only on the preceding context, which is unidirectional.\n\n2. **Next Sentence Prediction (NSP):** BERT includes a next sentence prediction (NSP) task that jointly pretrains text-pair representations. This task involves predicting whether a given sentence is the subsequent sentence of another, which is not a feature of GPT's pre-training.\n\n3. **Training Data and Steps:** While both models use the BooksCorpus for training, BERT also uses Wikipedia, resulting in a larger training dataset. Additionally, BERT and GPT differ in their training steps and batch sizes.\n\nThese differences highlight BERT's focus on bidirectional context and sentence-level relationships, whereas GPT focuses on sequential token prediction.\n\nSources:\n- BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf, pages 1-3\n- Language Models are Few-Shot Learners.pdf, page 34",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "How does BERT's pre-training objective differ from GPT's?",
+      "k": 5
+     }
+    },
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "BERT pre-training objective",
+      "k": 5
+     }
+    },
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "GPT pre-training objective",
+      "k": 5
+     }
+    }
+   ],
+   "seconds": 9.907440957962535,
+   "input_tokens": 4200,
+   "output_tokens": 382,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer includes both MLM and NSP tasks and cites the correct document."
+  },
+  {
+   "run": 1,
+   "question": "Q6",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "LoRA (Low-Rank Adaptation) freezes the pre-trained model weights during adaptation. It injects trainable rank decomposition matrices into each layer of the Transformer architecture, allowing the model to adapt to new tasks without updating the original pre-trained weights. This approach significantly reduces the number of trainable parameters and the computational cost compared to full fine-tuning, where all model parameters are updated (LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf, page 1).\n\nIn contrast, BERT fine-tuning typically involves updating all the parameters of the pre-trained model to adapt it to specific tasks. This means that during BERT fine-tuning, the pre-trained model weights are not frozen (LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf, page 1).",
+   "tool_calls": [
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "LoRA freeze pre-trained model weights during adaptation"
+     }
+    },
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "BERT fine-tuning freeze pre-trained model weights during adaptation"
+     }
+    }
+   ],
+   "seconds": 4.701678167039063,
+   "input_tokens": 3445,
+   "output_tokens": 229,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly identifies LoRA as freezing weights and cites the correct document."
+  },
+  {
+   "run": 1,
+   "question": "Q7",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "LoRA reduces the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times compared to fine-tuning GPT-3 175B with Adam (LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "By how much does LoRA reduce trainable parameters and GPU memory compared with fine-tuning GPT-3 175B with Adam?"
+     }
+    }
+   ],
+   "seconds": 4.459397291997448,
+   "input_tokens": 1504,
+   "output_tokens": 99,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 1,
+   "question": "Q8",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The LoRA paper finds that a rank as small as one (r = 1) is sufficient for adapting both Wq and Wv on the WikiSQL and MultiNLI datasets. This indicates that LoRA can perform competitively with a very small rank, especially for {Wq, Wv} (source: LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What rank does the LoRA paper find sufficient for adapting Wq and Wv?"
+     }
+    }
+   ],
+   "seconds": 4.892853165976703,
+   "input_tokens": 1507,
+   "output_tokens": 116,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 1,
+   "question": "Q9",
+   "type": "refusal",
+   "config": "mcp-all",
+   "answer": "I couldn't find information in the corpus about how chain-of-thought prompting improves reasoning performance. If you have any other questions about the papers, feel free to ask!",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "How does chain-of-thought prompting improve reasoning performance?"
+     }
+    }
+   ],
+   "seconds": 4.312873916991521,
+   "input_tokens": 1398,
+   "output_tokens": 59,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly refuses, aligning with the reference."
+  },
+  {
+   "run": 2,
+   "question": "Q1",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The maximum path length in a self-attention layer is O(1) (constant). This information is provided in the context of the paper \"Attention Is All You Need\" [Attention Is All You Need.pdf p.6].",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What is the maximum path length in a self-attention layer?"
+     }
+    }
+   ],
+   "seconds": 3.7976036249892786,
+   "input_tokens": 1420,
+   "output_tokens": 74,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 2,
+   "question": "Q2",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The dot products are scaled by \\( \\frac{1}{\\sqrt{d_k}} \\) in scaled dot-product attention to counteract the effect of large dot products that can push the softmax function into regions where it has extremely small gradients. This scaling helps maintain the stability of the gradients during training. (Source: Attention Is All You Need.pdf p.4)",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "Why are the dot products scaled by 1/√dk in scaled dot-product attention?"
+     }
+    }
+   ],
+   "seconds": 4.94220112496987,
+   "input_tokens": 1459,
+   "output_tokens": 108,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the correct document."
+  },
+  {
+   "run": 2,
+   "question": "Q3",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT's two pre-training tasks are Masked Language Model (Masked LM) and Next Sentence Prediction (NSP) (source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What are BERT's two pre-training tasks?"
+     }
+    }
+   ],
+   "seconds": 4.051373165973928,
+   "input_tokens": 1437,
+   "output_tokens": 70,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected facts and cites the correct document."
+  },
+  {
+   "run": 2,
+   "question": "Q4",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT masks 15% of all WordPiece tokens in each sequence at random during pre-training (source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What proportion of tokens does BERT mask during pre-training?"
+     }
+    }
+   ],
+   "seconds": 3.8895619160030037,
+   "input_tokens": 1438,
+   "output_tokens": 67,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 2,
+   "question": "Q5",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT and GPT have different pre-training objectives that reflect their distinct architectures and purposes.\n\n**BERT's Pre-training Objective:**\nBERT uses a \"masked language model\" (MLM) pre-training objective, which involves randomly masking some of the tokens in the input and then predicting the original vocabulary id of the masked tokens. This allows BERT to learn deep bidirectional representations by considering both left and right context simultaneously. Additionally, BERT employs a \"next sentence prediction\" task to jointly pre-train text-pair representations, which helps in understanding the relationship between sentences (BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf, pages 1-4).\n\n**GPT's Pre-training Objective:**\nGPT, on the other hand, is trained using a left-to-right language model objective. It predicts the next word in a sequence given the previous words, which is a unidirectional approach. This method is akin to traditional language modeling where the model generates text by predicting the next token based on the context provided by the preceding tokens (BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf, page 3).\n\nIn summary, BERT's pre-training involves masked language modeling and next sentence prediction for bidirectional context understanding, while GPT focuses on a unidirectional left-to-right language modeling approach.",
+   "tool_calls": [
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "BERT pre-training objective",
+      "k": 5
+     }
+    },
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "GPT pre-training objective",
+      "k": 5
+     }
+    }
+   ],
+   "seconds": 5.234731584030669,
+   "input_tokens": 3809,
+   "output_tokens": 330,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly names both BERT's and GPT's pre-training tasks and cites the right document."
+  },
+  {
+   "run": 2,
+   "question": "Q6",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "LoRA (Low-Rank Adaptation) freezes the pre-trained model weights during adaptation. It injects trainable rank decomposition matrices into each layer of the Transformer architecture, allowing the pre-trained weights to remain unchanged while adapting to new tasks (LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf, page 1).\n\nIn contrast, BERT fine-tuning typically involves updating all the parameters of the pre-trained model to adapt it to specific tasks. This means that during BERT fine-tuning, the pre-trained model weights are not frozen (LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf, page 1).",
+   "tool_calls": [
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "LoRA freeze pre-trained model weights during adaptation"
+     }
+    },
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "BERT fine-tuning freeze pre-trained model weights during adaptation"
+     }
+    }
+   ],
+   "seconds": 4.783875875000376,
+   "input_tokens": 3445,
+   "output_tokens": 199,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly identifies LoRA as freezing weights and cites the correct document."
+  },
+  {
+   "run": 2,
+   "question": "Q7",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times compared to fine-tuning GPT-3 175B with Adam (source: LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "By how much does LoRA reduce trainable parameters and GPU memory compared with fine-tuning GPT-3 175B with Adam?"
+     }
+    }
+   ],
+   "seconds": 5.101837042020634,
+   "input_tokens": 1504,
+   "output_tokens": 102,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer matches the reference and cites the correct document."
+  },
+  {
+   "run": 2,
+   "question": "Q8",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The LoRA paper finds that a rank as small as one (r = 1) is sufficient for adapting both \\( W_q \\) and \\( W_v \\) on the WikiSQL and MultiNLI datasets. This suggests that LoRA can perform competitively with a very small rank for these weight types (source: LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What rank does the LoRA paper find sufficient for adapting Wq and Wv?"
+     }
+    }
+   ],
+   "seconds": 4.832374458026607,
+   "input_tokens": 1494,
+   "output_tokens": 116,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 2,
+   "question": "Q9",
+   "type": "refusal",
+   "config": "mcp-all",
+   "answer": "I couldn't find information in the corpus about how chain-of-thought prompting improves reasoning performance. If you have any other questions about the papers, feel free to ask!",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "How does chain-of-thought prompting improve reasoning performance?",
+      "k": 5
+     }
+    }
+   ],
+   "seconds": 3.678525750001427,
+   "input_tokens": 1432,
+   "output_tokens": 63,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly refuses, aligning with the reference."
+  },
+  {
+   "run": 3,
+   "question": "Q1",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The maximum path length in a self-attention layer is O(1) (constant). This information is provided in the context of the paper \"Attention Is All You Need\" [Attention Is All You Need.pdf p.6].",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What is the maximum path length in a self-attention layer?"
+     }
+    }
+   ],
+   "seconds": 4.921247542020865,
+   "input_tokens": 1420,
+   "output_tokens": 74,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 3,
+   "question": "Q2",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The dot products are scaled by \\( \\frac{1}{\\sqrt{d_k}} \\) in scaled dot-product attention to counteract the effect of large dot products that can push the softmax function into regions where it has extremely small gradients. This scaling helps maintain the stability of the gradients during training, especially for larger values of \\( d_k \\) where the dot products tend to grow large in magnitude (source: Attention Is All You Need.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "Why are the dot products scaled by 1/√dk in scaled dot-product attention?",
+      "k": 5
+     }
+    }
+   ],
+   "seconds": 5.83368658303516,
+   "input_tokens": 1510,
+   "output_tokens": 132,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 3,
+   "question": "Q3",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT's two pre-training tasks are Masked Language Model (Masked LM) and Next Sentence Prediction (NSP) (source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What are BERT's two pre-training tasks?"
+     }
+    }
+   ],
+   "seconds": 4.711934084014501,
+   "input_tokens": 1455,
+   "output_tokens": 70,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected facts and cites the correct document."
+  },
+  {
+   "run": 3,
+   "question": "Q4",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT masks 15% of all WordPiece tokens in each sequence at random during pre-training (source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What proportion of tokens does BERT mask during pre-training?"
+     }
+    }
+   ],
+   "seconds": 3.971393875021022,
+   "input_tokens": 1438,
+   "output_tokens": 67,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the correct document."
+  },
+  {
+   "run": 3,
+   "question": "Q5",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT and GPT have different pre-training objectives that reflect their distinct architectures and purposes.\n\n**BERT's Pre-training Objective:**\nBERT uses two main pre-training tasks: Masked Language Model (MLM) and Next Sentence Prediction (NSP). The MLM task involves randomly masking some of the tokens in the input and then predicting those masked tokens. This allows BERT to learn deep bidirectional representations by considering both left and right contexts simultaneously. The NSP task involves predicting whether a given pair of sentences follows each other in the original text, which helps in understanding the relationship between sentences (BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf, pages 1-4).\n\n**GPT's Pre-training Objective:**\nGPT, on the other hand, is trained using a left-to-right language model objective. It predicts the next word in a sequence given the previous words, which is a unidirectional approach. This means GPT generates text by considering only the left context, unlike BERT's bidirectional approach (BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf, page 3).\n\nIn summary, BERT's pre-training involves bidirectional context through MLM and sentence relationship understanding through NSP, while GPT focuses on unidirectional text generation using a left-to-right language model.",
+   "tool_calls": [
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "BERT pre-training objective",
+      "k": 5
+     }
+    },
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "GPT pre-training objective",
+      "k": 5
+     }
+    }
+   ],
+   "seconds": 7.04018641699804,
+   "input_tokens": 3809,
+   "output_tokens": 325,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly names both tasks and cites the right document."
+  },
+  {
+   "run": 3,
+   "question": "Q6",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "LoRA (Low-Rank Adaptation) freezes the pre-trained model weights during adaptation. It injects trainable rank decomposition matrices into each layer of the Transformer architecture, allowing for adaptation without updating the original model weights. This approach significantly reduces the number of trainable parameters and the computational cost compared to full fine-tuning, where all model parameters are updated (LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf, page 1).\n\nIn contrast, BERT fine-tuning typically involves updating all the parameters of the pre-trained model to adapt it to specific tasks. This means that during BERT fine-tuning, the pre-trained model weights are not frozen (LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf, page 1).",
+   "tool_calls": [
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "LoRA freeze pre-trained model weights during adaptation"
+     }
+    },
+    {
+     "tool": "search_papers",
+     "args": {
+      "query": "BERT fine-tuning freeze pre-trained model weights during adaptation"
+     }
+    }
+   ],
+   "seconds": 3.8266585000092164,
+   "input_tokens": 3445,
+   "output_tokens": 223,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly identifies LoRA as the approach that freezes weights and cites the document."
+  },
+  {
+   "run": 3,
+   "question": "Q7",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times compared to fine-tuning GPT-3 175B with Adam (source: LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "By how much does LoRA reduce trainable parameters and GPU memory compared with fine-tuning GPT-3 175B with Adam?"
+     }
+    }
+   ],
+   "seconds": 4.745657208026387,
+   "input_tokens": 1504,
+   "output_tokens": 102,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer matches the reference and cites the correct document."
+  },
+  {
+   "run": 3,
+   "question": "Q8",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The LoRA paper finds that a rank as small as one (r = 1) is sufficient for adapting both Wq and Wv on the WikiSQL and MultiNLI datasets (source: LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What rank does the LoRA paper find sufficient for adapting Wq and Wv?"
+     }
+    }
+   ],
+   "seconds": 4.236470541974995,
+   "input_tokens": 1484,
+   "output_tokens": 91,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 3,
+   "question": "Q9",
+   "type": "refusal",
+   "config": "mcp-all",
+   "answer": "I couldn't find information in the corpus about how chain-of-thought prompting improves reasoning performance. If you have any other questions about the papers, feel free to ask!",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "How does chain-of-thought prompting improve reasoning performance?"
+     }
+    }
+   ],
+   "seconds": 3.7178226669784635,
+   "input_tokens": 1399,
+   "output_tokens": 59,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly refuses, aligning with the reference."
+  },
+  {
+   "run": 4,
+   "question": "Q1",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The maximum path length in a self-attention layer is O(1) (constant). This information is provided in the context of the paper \"Attention Is All You Need\" [Attention Is All You Need.pdf p.6].",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What is the maximum path length in a self-attention layer?"
+     }
+    }
+   ],
+   "seconds": 3.95834241702687,
+   "input_tokens": 1420,
+   "output_tokens": 74,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 4,
+   "question": "Q2",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The dot products are scaled by \\( \\frac{1}{\\sqrt{d_k}} \\) in scaled dot-product attention to counteract the effect of large dot products that can push the softmax function into regions where it has extremely small gradients. This scaling helps maintain the stability of the gradients during training, especially for larger values of \\( d_k \\) where the dot products tend to grow large in magnitude (source: Attention Is All You Need.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "Why are the dot products scaled by 1/√dk in scaled dot-product attention?",
+      "k": 5
+     }
+    }
+   ],
+   "seconds": 5.196983000030741,
+   "input_tokens": 1510,
+   "output_tokens": 132,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 4,
+   "question": "Q3",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT's two pre-training tasks are Masked Language Model (Masked LM) and Next Sentence Prediction (NSP) (source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What are BERT's two pre-training tasks?"
+     }
+    }
+   ],
+   "seconds": 4.332918124971911,
+   "input_tokens": 1437,
+   "output_tokens": 70,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 4,
+   "question": "Q4",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT masks 15% of all WordPiece tokens in each sequence at random during pre-training (source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What proportion of tokens does BERT mask during pre-training?"
+     }
+    }
+   ],
+   "seconds": 4.522173125005793,
+   "input_tokens": 1438,
+   "output_tokens": 67,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 4,
+   "question": "Q5",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "BERT's pre-training objective uses a masked language model (MLM) approach, which allows it to leverage both left and right context for each word, enabling deep bidirectional representations. It also includes a \"next sentence prediction\" task to pretrain text-pair representations. In contrast, GPT employs a left-to-right language model (LM) approach, predicting each word based only on the preceding context, and does not include a next sentence prediction task.\n\n(Source: BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2-3)",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "How does BERT's pre-training objective differ from GPT's?"
+     }
+    }
+   ],
+   "seconds": 6.354154624976218,
+   "input_tokens": 1563,
+   "output_tokens": 141,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer includes both pre-training tasks and cites the correct document."
+  },
+  {
+   "run": 4,
+   "question": "Q6",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The approach that freezes the pre-trained model weights during adaptation is LoRA. It does this by injecting trainable matrices without updating the original pre-trained weights. The information about BERT fine-tuning in this context is not provided, so it does not specify whether BERT fine-tuning freezes weights or not.\n\nSource: [LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1]",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "Which approach freezes the pre-trained model weights during adaptation, LoRA or BERT fine-tuning?"
+     }
+    }
+   ],
+   "seconds": 5.024031500041019,
+   "input_tokens": 1539,
+   "output_tokens": 119,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "partial",
+   "reason": "The answer correctly identifies LoRA but omits BERT fine-tuning details."
+  },
+  {
+   "run": 4,
+   "question": "Q7",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times compared to fine-tuning GPT-3 175B with Adam (source: LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "By how much does LoRA reduce trainable parameters and GPU memory compared with fine-tuning GPT-3 175B with Adam?"
+     }
+    }
+   ],
+   "seconds": 4.272300584008917,
+   "input_tokens": 1504,
+   "output_tokens": 102,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer matches the reference and cites the correct document."
+  },
+  {
+   "run": 4,
+   "question": "Q8",
+   "type": "content",
+   "config": "mcp-all",
+   "answer": "The LoRA paper finds that a rank as small as one is sufficient for adapting both \\( W_q \\) and \\( W_v \\) on the WikiSQL and MultiNLI datasets (source: LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf, p.10).",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "What rank does the LoRA paper find sufficient for adapting Wq and Wv?"
+     }
+    }
+   ],
+   "seconds": 4.790691666014027,
+   "input_tokens": 1503,
+   "output_tokens": 92,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer contains the expected fact and cites the right document."
+  },
+  {
+   "run": 4,
+   "question": "Q9",
+   "type": "refusal",
+   "config": "mcp-all",
+   "answer": "I don't know. The provided context from the papers does not address the question about how chain-of-thought prompting improves reasoning performance. If you have any other questions about the papers, feel free to ask!",
+   "tool_calls": [
+    {
+     "tool": "ask_papers",
+     "args": {
+      "question": "How does chain-of-thought prompting improve reasoning performance?",
+      "k": 5
+     }
+    }
+   ],
+   "seconds": 3.729807208990678,
+   "input_tokens": 1433,
+   "output_tokens": 71,
+   "choice_ok": true,
+   "unnecessary": 0,
+   "grade": "pass",
+   "reason": "The answer correctly refuses, aligning with the reference."
+  }
+ ]
+}
