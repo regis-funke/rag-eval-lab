@@ -49,7 +49,8 @@ are known and queued, not omissions.
 | LLM-as-a-judge evaluation | two judges, blind to each other's input, validated against hand grades: groundedness 18/20 twice, correctness 17/20 then 16/20 — and the misses are the interesting part | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) · [10](docs/10-judging-the-judge.md) · [judged reports](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results) |
 | The two judges disagree by design | the model that stayed in context scored *worse* on answer quality than the one that leaked from memory, so optimising on quality alone tunes a system toward ungrounded output | [10](docs/10-judging-the-judge.md) |
 | MCP server and client | three tools on the official SDK (mcp 2.x), one wrapping `POST /ask`; the docs/05 agent as MCP client; measured against the in-code tool over 4 runs × 22 questions: transport costs nothing measurable, `list_papers` takes corpus questions from 13/20 to 20/20 | [`src/mcp_server.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/mcp_server.py) · [`src/agent_mcp.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent_mcp.py) · [11](docs/11-mcp.md) |
-| Tested, with CI | 81 pytest tests over retrieval, `POST /ask`, both judges, ingest cleaning, the eval scoring rules and the MCP tools; coverage 19% → 50%; GitHub Actions runs ruff and pytest on every push, no secrets needed; reproducing CI in a clean clone found a path bug the existing setup hid | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) · [`ci.yml`](https://github.com/regis-funke/rag-eval-lab/blob/main/.github/workflows/ci.yml) · [Tests and CI](#tests-and-ci) |
+| Multi-agent orchestration | LangGraph supervisor with researcher, writer and a verifier on a cheaper model, over the MCP tools; benchmarked against one agent with the same tools, 4 runs × 22 questions: grounded 77/80 vs 71/80, at 2.9× the cost and 3.6× the latency; the LLM supervisor was overruled by code guards 78 times in 88 questions | [`src/multi_agent.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/multi_agent.py) · [12](docs/12-multi-agent.md) |
+| Tested, with CI | pytest over retrieval, `POST /ask`, both judges, ingest cleaning, the eval scoring rules, the MCP tools and the multi-agent graph; coverage 19% → 51%; GitHub Actions runs ruff and pytest on every push, no secrets needed; reproducing CI in a clean clone found a path bug the existing setup hid | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) · [`ci.yml`](https://github.com/regis-funke/rag-eval-lab/blob/main/.github/workflows/ci.yml) · [Tests and CI](#tests-and-ci) |
 | Hybrid retrieval and reranking | *queued* | — |
 
 ## Example
@@ -170,6 +171,7 @@ python src/evaluate.py   # sweep configurations over the eval set
 python src/agent.py      # chain vs. agent, side by side
 python src/mcp_server.py # MCP server over stdio, for any MCP client
 python src/agent_mcp.py  # the agent with its tools fetched over MCP
+python src/multi_agent.py # supervisor + researcher, writer, verifier
 ```
 
 `ask_papers`, and with it `agent_mcp.py` and `evaluate_mcp.py`, call the API,
@@ -200,8 +202,10 @@ run in [GitHub Actions](.github/workflows/ci.yml) on every push.
 | Ingest | ligatures expanded, hyphenated line breaks rejoined, input untouched, chunk metadata kept |
 | Eval harness | question files parse; tool-choice rules; the M3 check from docs/11 rejects the answer that once slipped through |
 | MCP | three tools, schemas, structured results, every error path, one real stdio run; the client adapter |
+| Multi-agent graph | the path research → write → verify; one revision carrying the flagged claims; every guard, incl. the small-talk loop from the first live run; evidence taken from tool output, not the summary |
+| Cost per answer | price lookup by model prefix; cached input discounted; docs/09's measured $0.000200 reproduced |
 
-Coverage went from 19% (MCP tests only) to 50%. The uncovered half is mostly the
+Coverage went from 19% (MCP tests only) to 51%. The uncovered half is mostly the
 `run()`/`main()` code of the scripts that call real models. Measuring that is
 the evaluation's job, not a unit test's.
 
@@ -265,6 +269,7 @@ Each page is one decision, what was measured, and what it ruled out.
 | [09 — Tracing](docs/09-tracing.md) | Cost per answer, and why the answer inverts between two models reading identical context |
 | [10 — Judging the judge](docs/10-judging-the-judge.md) | Two judges that reward opposite behaviour, and the leak neither of them catches |
 | [11 — MCP](docs/11-mcp.md) | The pipeline as an MCP server; what the transport changes, and what a choice of tools changes |
+| [12 — Multi-agent](docs/12-multi-agent.md) | A supervisor and three specialists against one agent with the same tools: what the extra roles buy, and what they cost |
 
 ## Layout
 
@@ -283,6 +288,8 @@ Each page is one decision, what was measured, and what it ruled out.
 │   ├── mcp_server.py     # MCP server: list_papers, search_papers, ask_papers (-> POST /ask)
 │   ├── agent_mcp.py      # agent.py's agent as an MCP client, via a thin adapter
 │   ├── evaluate_mcp.py   # direct vs. MCP agent: answers, tool choice, latency
+│   ├── multi_agent.py    # LangGraph supervisor: researcher, writer, verifier
+│   ├── evaluate_multi.py # single vs. multi: correctness, groundedness, latency, cost
 │   └── load_test.py      # concurrency check behind docs/07
 ├── evals/
 │   ├── eval_questions.md # the ten-question set, rubric and expected answers

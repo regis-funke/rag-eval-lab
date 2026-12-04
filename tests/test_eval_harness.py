@@ -138,3 +138,31 @@ def test_tracing_is_off_without_both_keys(monkeypatch):
     monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
     assert tracing.enabled() is False
     assert tracing.callbacks() == []
+
+
+# --- cost per answer (evaluate_multi) ------------------------------------------
+
+
+def test_price_lookup_prefers_the_longest_prefix():
+    from evaluate_multi import price_of
+
+    assert price_of("gpt-4o-mini-2024-07-18") == (0.15, 0.60)
+    assert price_of("gpt-4o-2024-08-06") == (2.50, 10.00)
+    with pytest.raises(KeyError, match="add it to PRICES"):
+        price_of("claude-x")
+
+
+def test_cost_counts_every_model_and_discounts_cached_input():
+    from evaluate_multi import cost_of
+
+    usage = {
+        "gpt-4o-2024-08-06": {"input_tokens": 2000, "output_tokens": 100, "input_token_details": {"cache_read": 1000}},
+        "gpt-4o-mini-2024-07-18": {"input_tokens": 1053, "output_tokens": 69},
+    }
+    total, per_model = cost_of(usage)
+
+    # 1000 uncached + 1000 cached at half price, 100 out, on gpt-4o
+    assert per_model["gpt-4o-2024-08-06"]["usd"] == pytest.approx((1000 * 2.5 + 1000 * 1.25 + 100 * 10) / 1e6)
+    # docs/09's measured gpt-4o-mini answer: $0.000200
+    assert per_model["gpt-4o-mini-2024-07-18"]["usd"] == pytest.approx(0.000200, abs=1e-6)
+    assert total == pytest.approx(sum(m["usd"] for m in per_model.values()))
