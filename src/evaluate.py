@@ -53,7 +53,10 @@ def _trace_config(config_name, provider, model, question_id=None):
         "metadata": meta,
     }
 
-REPO_ROOT = Path.cwd() if (Path.cwd() / "data").exists() else Path.cwd().parent
+# From this file, not the working directory. The old test - "cwd has data/,
+# else its parent" - picked the wrong folder in any fresh clone, because data/
+# is gitignored. Found by reproducing CI in a clean clone (README, "Tests and CI").
+REPO_ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS_FILE = REPO_ROOT / "evals" / "eval_questions.md"
 STORE_CACHE = REPO_ROOT / "eval_stores"
 RESULTS_DIR = REPO_ROOT / "evals" / "results"

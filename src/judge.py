@@ -66,9 +66,9 @@ from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from evaluate import QUESTIONS_FILE, RESULTS_DIR, STORE_CACHE, get_store  # noqa: E402
 from providers import get_chat_model  # noqa: E402
 from tracing import callbacks, flush  # noqa: E402
-from evaluate import STORE_CACHE, QUESTIONS_FILE, RESULTS_DIR, get_store  # noqa: E402
 
 JUDGE_PROVIDER = os.environ.get("JUDGE_PROVIDER", "openai")
 JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "gpt-4o")

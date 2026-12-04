@@ -49,7 +49,7 @@ are known and queued, not omissions.
 | LLM-as-a-judge evaluation | two judges, blind to each other's input, validated against hand grades: groundedness 18/20 twice, correctness 17/20 then 16/20 — and the misses are the interesting part | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) · [10](docs/10-judging-the-judge.md) · [judged reports](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results) |
 | The two judges disagree by design | the model that stayed in context scored *worse* on answer quality than the one that leaked from memory, so optimising on quality alone tunes a system toward ungrounded output | [10](docs/10-judging-the-judge.md) |
 | MCP server and client | three tools on the official SDK (mcp 2.x), one wrapping `POST /ask`; the docs/05 agent as MCP client; measured against the in-code tool over 4 runs × 22 questions: transport costs nothing measurable, `list_papers` takes corpus questions from 13/20 to 20/20 | [`src/mcp_server.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/mcp_server.py) · [`src/agent_mcp.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent_mcp.py) · [11](docs/11-mcp.md) |
-| Tested (pytest) | MCP tools and client adapter, error paths included; in-memory server, no key or API needed | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) |
+| Tested, with CI | 81 pytest tests over retrieval, `POST /ask`, both judges, ingest cleaning, the eval scoring rules and the MCP tools; coverage 19% → 50%; GitHub Actions runs ruff and pytest on every push, no secrets needed; reproducing CI in a clean clone found a path bug the existing setup hid | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) · [`ci.yml`](https://github.com/regis-funke/rag-eval-lab/blob/main/.github/workflows/ci.yml) · [Tests and CI](#tests-and-ci) |
 | Hybrid retrieval and reranking | *queued* | — |
 
 ## Example
@@ -173,11 +173,44 @@ python src/agent_mcp.py  # the agent with its tools fetched over MCP
 ```
 
 `ask_papers`, and with it `agent_mcp.py` and `evaluate_mcp.py`, call the API,
-so start `uvicorn src.api:app` first. Tests: `pytest` (no key, store or API
-needed).
+so start `uvicorn src.api:app` first.
 
 `ingest.py` deletes and rebuilds the store on every run, so the index on disk
 always matches the settings in the file.
+
+### Tests and CI
+
+```bash
+pip install -r requirements-dev.txt
+ruff check src tests
+pytest --cov=src
+```
+
+The tests need no OpenAI key, no vector store and no running API. Retrieval
+runs against an in-memory Chroma with deterministic fake embeddings, the API
+against a fake store and chain, the judges against a fake model that records
+its prompt, and the MCP tools against an in-memory server. The same commands
+run in [GitHub Actions](.github/workflows/ci.yml) on every push.
+
+| What | Pinned down |
+|---|---|
+| Retrieval and chain | exact match ranks first; every chunk reaches the prompt with its `[source p.page]` header; `k` is honoured |
+| `POST /ask` | sources from retrieval metadata, not the answer text; `k` bounded 1–10; empty retrieval is a 503; a missing store fails at startup |
+| Judges | the verdict is computed from the claims; the groundedness judge never sees the expected answer, the correctness judge never sees the context; schema enforced by the provider |
+| Ingest | ligatures expanded, hyphenated line breaks rejoined, input untouched, chunk metadata kept |
+| Eval harness | question files parse; tool-choice rules; the M3 check from docs/11 rejects the answer that once slipped through |
+| MCP | three tools, schemas, structured results, every error path, one real stdio run; the client adapter |
+
+Coverage went from 19% (MCP tests only) to 50%. The uncovered half is mostly the
+`run()`/`main()` code of the scripts that call real models. Measuring that is
+the evaluation's job, not a unit test's.
+
+**What CI found before it ran.** Reproducing the workflow in a clean clone
+(fresh venv, no `.env`, no `data/`) failed three tests. `query.py`,
+`ingest.py` and `evaluate.py` located the repository as "the working directory
+if it contains `data/`, otherwise its parent". `data/` is gitignored, so in any
+fresh clone every path pointed one level too high. On this machine `data/`
+exists, which hid the bug. The root now comes from the file's own location.
 
 ## API
 
@@ -255,9 +288,12 @@ Each page is one decision, what was measured, and what it ruled out.
 │   ├── eval_questions.md # the ten-question set, rubric and expected answers
 │   ├── tool_choice_questions.md # out-of-corpus, about-the-corpus, small talk
 │   └── results/          # generated reports, one per sweep and per judging
-├── tests/                # pytest: MCP tools and client adapter
+├── tests/                # pytest: retrieval, API, judges, eval rules, MCP
+├── .github/workflows/    # CI: ruff and pytest on every push
 ├── docs/                 # one page per decision, listed above
 ├── chroma_db/            # vector store (gitignored, rebuildable)
+├── ruff.toml             # lint rules, listed explicitly
+├── requirements-dev.txt  # + ruff, pytest-cov
 └── requirements.txt
 ```
 

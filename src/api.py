@@ -36,8 +36,6 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).parent))
 
 from providers import describe, get_chat_model  # noqa: E402
-from tracing import callbacks  # noqa: E402
-from tracing import enabled as tracing_enabled  # noqa: E402
 from query import (  # noqa: E402
     DEFAULT_K,
     LLM_MODEL,
@@ -46,6 +44,8 @@ from query import (  # noqa: E402
     format_docs,
     load_vector_store,
 )
+from tracing import callbacks  # noqa: E402
+from tracing import enabled as tracing_enabled  # noqa: E402
 
 # The running service can be pointed at another backend without a code change:
 #

@@ -25,7 +25,10 @@ load_dotenv()
 
 # Resolve paths relative to the repo root so the script behaves the same whether
 # it is run from the repo root, from src/, or from a notebook cell.
-REPO_ROOT = Path.cwd() if (Path.cwd() / "data").exists() else Path.cwd().parent
+# From this file, not the working directory. The old test - "cwd has data/,
+# else its parent" - picked the wrong folder in any fresh clone, because data/
+# is gitignored. Found by reproducing CI in a clean clone (README, "Tests and CI").
+REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 CHROMA_DIR = REPO_ROOT / "chroma_db"
 
