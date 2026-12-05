@@ -6,12 +6,12 @@ Writes `evals/results/judged_<name>.md` and prints agreement against the hand
 grades already in that report.
 
 **Why two judges.** They answer different questions, and docs/08 is the reason
-the difference matters. Nova's Q5 answer states that GPT introduces `[SEP]` and
-`[CLS]` only at fine-tuning time. That claim is *true*, it is *in the BERT
-paper*, and it is *not in the retrieved context* - it lives on page 14, while
-retrieval returned pages 2 and 3. A judge grading correctness passes it. A judge
-grading groundedness must fail it. An answer can be right and unsupported at the
-same time, and one number cannot say so.
+the difference matters. Nova's Q6 answer adds that BERT fine-tuning retrains
+all parameters. That claim is *true* and it is *not in the retrieved context*,
+which covers LoRA only. A judge grading correctness passes it. A judge grading
+groundedness must fail it. An answer can be right and unsupported at the same
+time, and one number cannot say so. (docs/08 first made this case with Nova's
+Q5; that one turned out to be in the context after all, see docs/15.)
 
 - `judge_groundedness` sees the question, the answer and **the retrieved
   context only**. Never the expected answer: given the expected answer it could
@@ -301,6 +301,14 @@ def parse_report(path):
 
 
 def rebuild_context(question, config, recorded_sources):
+    """The context this answer was given, as the one string the judges read."""
+    return "\n\n".join(
+        f"[{d.metadata['source']} p.{d.metadata['page_label']}]\n{d.page_content}"
+        for d in rebuild_docs(question, config, recorded_sources)
+    )
+
+
+def rebuild_docs(question, config, recorded_sources):
     """Re-retrieve the chunks this answer was given, and prove they are the same.
 
     Retrieval is deterministic for a fixed store, question and k, so the context
@@ -323,10 +331,7 @@ def rebuild_context(question, config, recorded_sources):
             "The cached store has changed; judging it would grade these answers "
             "against context they never saw."
         )
-    return "\n\n".join(
-        f"[{d.metadata['source']} p.{d.metadata['page_label']}]\n{d.page_content}"
-        for d in docs
-    )
+    return docs
 
 
 # --------------------------------------------------------------------------- report
