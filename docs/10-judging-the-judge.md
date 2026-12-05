@@ -10,13 +10,21 @@ human had already verified against the source PDFs.
 
 ## Why two, and why blind
 
-`docs/08` produced the case that forced this. Nova's Q5 answer states that GPT
-introduces `[SEP]` and `[CLS]` only at fine-tuning time. That claim is **true**,
-it is **in the BERT paper**, and it is **not in the retrieved context** — it
-lives on page 14, while retrieval returned pages 2 and 3.
+`docs/08` produced the case that forced this. Nova's Q6 answer adds that BERT
+fine-tuning retrains all model parameters. That claim is **true**, and it is
+**not in the retrieved context**, which covers LoRA only.
 
 A judge grading correctness passes it. A judge grading groundedness has to fail
 it. One number cannot say both, so there are two:
+
+*Corrected December 2026.* This page first made the case with Nova's Q5 answer,
+the claim that GPT introduces `[SEP]` and `[CLS]` only at fine-tuning time,
+said to live on page 14 while retrieval returned pages 2 and 3. It was in the
+context: the BERT PDF restarts its page labels in the appendix, and the `p.3`
+in the report was page 14. docs/15 found it. The argument for two judges does
+not depend on Q5; Q6 makes it on its own, in all four runs of docs/08. What the
+correction changes is the agreement figures and the section on what the judge
+misses, both below.
 
 | | sees | never sees |
 |---|---|---|
@@ -46,7 +54,7 @@ the interesting cases become the ones where the model's summary disagrees with
 its own evidence — noise dressed as signal.
 
 Claims are itemised for the same reason. "Is this answer grounded" is too coarse
-for the failures that actually occur: Q5 and Q6 are answers where most claims are
+for the failures that actually occur: Q6 is an answer where most claims are
 supported and one is not. A single boolean either passes them, missing the leak,
 or fails them, misreading a mostly-good answer as a bad one. The hand grades call
 these *partial*; a per-claim list is what reproduces that.
@@ -54,12 +62,16 @@ these *partial*; a per-claim list is what reproduces that.
 ## Agreement with the hand grades
 
 Two reports, each 20 answers (ten questions × two generators), judged by
-`openai:gpt-4o`:
+`openai:gpt-4o`. Published in August against the hand grades as recorded, and
+again with Nova's Q5 hand grade corrected (above; `agreement.corrected()`):
 
-| report | groundedness | correctness |
-|---|---|---|
-| `judged_eval_2026-08-12_1203` | **18 / 20** (90%) | 17 / 20 (85%) |
-| `judged_eval_2026-08-12_1251` | **18 / 20** (90%) | 16 / 20 (80%) |
+| report | groundedness | correctness | groundedness, corrected | correctness, corrected |
+|---|---|---|---|---|
+| `judged_eval_2026-08-12_1203` | 18 / 20 | 17 / 20 | **19 / 20** (95%) | 18 / 20 (90%) |
+| `judged_eval_2026-08-12_1251` | 18 / 20 | 16 / 20 | **19 / 20** (95%) | 17 / 20 (85%) |
+
+Both judges were right about Nova's Q5 in both reports. The hand grade was
+wrong. The corrected columns are the ones to quote.
 
 **Groundedness is the more reliable judge, and it is the cheaper claim to make.**
 Deciding whether a sentence appears in a block of provided text is close to an
@@ -92,36 +104,46 @@ toward exactly the ungrounded output the groundedness check exists to catch. Any
 system tuned on a single quality number is being tuned to hallucinate
 confidently, and its own metrics will improve while it does so.
 
-## The failure the automated judge does not catch
+## The failure the automated judge did not catch was the hand grade's
 
-Q5, Nova. The `[SEP]`/`[CLS]` claim described above: right paper, right fact,
-page never retrieved.
+This section was written in August under the title *The failure the automated
+judge does not catch*. It said Nova's Q5 claim was right but never retrieved,
+that the groundedness judge passed it in both runs against a hand grade of
+*partial*, and that this was the concrete argument for human-in-the-loop
+evaluation: the judge cannot certify that nothing leaked.
 
-- Correctness passes it, correctly by its own rubric — the answer is true.
-- Groundedness **also passed it**, in both runs. The hand grade is *partial*.
+The judge was right and the hand grade was wrong. The sentence was in the
+retrieved context, on the page the report cited as `p.3`, which in the BERT PDF
+is the appendix page 14. The person grading checked the fact against the PDF,
+correctly, and then checked the page against the report's label, which was not
+enough: the label "3" occurs twice in that file. It stood for four months and
+was found when Ragas marked the claim supported and its reason was checked
+against the rebuilt context (docs/15).
 
-That is one of the two groundedness misses in each report, and it is the
-expensive kind. The claim is drawn from the same document retrieval was reading,
-phrased in that document's own vocabulary, and sitting beside four claims that
-*are* supported. Nothing in the answer's surface reveals it. Catching it required
-opening the PDF and checking which page the fact lives on against which pages
-retrieval returned.
+With that corrected, the groundedness judge has one disagreement left in each
+report, Nova's Q3, and it errs the other way: it flags the description of
+next-sentence prediction as unsupported, and the hand grade passed the answer.
+The answer itself says NSP is "not explicitly detailed in the provided
+excerpts", so the judge has a case. That hand grade has not been re-checked and
+stays as recorded.
 
-**This is the argument for human-in-the-loop evaluation, stated concretely
-rather than as a principle.** The automated half is good enough to triage twenty
-answers for a few cents; it is not good enough to certify that none of them
-leaked. Knowing which half fails, and how, is what makes the automated half
-usable at all.
+**The argument for human review still stands, in a different form.** The
+in-house judge missed no leak in these forty answers. The human grade got one
+wrong, and the automated judge, and then a second automated grader, were what
+put it in question. A check by a person is not a ground truth; it is a third
+grader with its own failure modes, and here the one that mattered was reading a
+citation format the pipeline itself produces. Where person and judge disagree,
+both get checked against the source.
 
 ## What this does not show
 
 **Judge stability is not isolated by this design.** The two reports judge two
 *different* eval runs, so the answers themselves differ. The correctness
-movement from 17/20 to 16/20 is therefore attributable to generation variance,
+movement from 18/20 to 17/20 is therefore attributable to generation variance,
 judge variance, or both, and this evidence cannot separate them. Isolating it
 means judging one saved report twice and diffing the verdicts — cheap, not yet
 done, and the honest reading until then is that the correctness judge sits
-somewhere around 80–85% and no tighter.
+somewhere around 85–90% and no tighter.
 
 **The judge and one of the systems under test share a vendor.** `gpt-4o` grading
 `gpt-4o-mini` is same-family, and self-preference bias in LLM judges is a
@@ -132,7 +154,7 @@ one-line change.
 
 **n = 20 per report.** Two disagreements out of twenty is 90%, and so is three
 out of thirty; the confidence interval on twenty items is wide enough that the
-90% and 85% figures should be read as "the judges are roughly right, and here is
+95% and 85–90% figures should be read as "the judges are roughly right, and here is
 where they are wrong" rather than as measurements.
 
 ## Cost

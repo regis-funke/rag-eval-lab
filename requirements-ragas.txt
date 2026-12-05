@@ -1,0 +1,11 @@
+# Optional: only for src/ragas_eval.py (docs/15).
+#     pip install -r requirements.txt -r requirements-ragas.txt
+#
+# Kept out of requirements.txt because it pulls in pandas, pyarrow, scipy and
+# datasets, which nothing else here needs, and CI does not run Ragas: the tests
+# for src/ragas_eval.py use fakes and pass without it installed.
+#
+# huggingface-hub is held below 2.0 because datasets would otherwise pull 2.x,
+# which breaks the tokenizers version chromadb depends on.
+ragas==0.4.4
+huggingface-hub<2.0

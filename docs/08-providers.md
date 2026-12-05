@@ -183,7 +183,7 @@ exactly which chunks it returned, and `sources` is built from that metadata
 rather than parsed out of the answer, which is why the API is unaffected by
 everything in this table.
 
-### Two groundedness leaks, both Nova's
+### One groundedness leak, Nova's, and one that was a misread page label
 
 **Q6, in four runs out of four.** The question asks which approach freezes
 pre-trained weights, LoRA or BERT fine-tuning. The retrieved context covers
@@ -196,25 +196,25 @@ LoRA and says nothing about BERT fine-tuning.
   true, is not in the context, and is therefore exactly what the prompt
   forbids.
 
-**Q5, in two runs out of four, and this one is worse.** Nova's answer to the
-BERT-versus-GPT question includes: "GPT introduces `[SEP]` and `[CLS]` tokens
-only at fine-tuning time." That sentence is true, and it is in the BERT paper —
-on **page 14**. The chunks retrieved for Q5 are pages 2 and 3.
+**Q5, in two runs out of four: not a leak. Corrected December 2026.** Nova's
+answer to the BERT-versus-GPT question includes: "GPT introduces `[SEP]` and
+`[CLS]` tokens only at fine-tuning time." This page originally said that
+sentence lives on BERT's page 14 while the chunks retrieved for Q5 were pages 2
+and 3, and called it the worse leak: the model reciting the source document from
+memory.
 
-So the model is not hallucinating. It is reciting the source document from
-memory, and the retrieval it was handed had nothing to do with that claim. The
-answer cites the right document, states a correct fact, and reads as
-well-grounded; nothing in it distinguishes *this came from your context* from
-*I happen to know this paper*. It was found by checking a claim against the
-PDF rather than against the answer, which is the only way it could have been
-found.
+That was wrong. The BERT PDF numbers its appendix from 1 again, so its page
+labels run `1 … 11, 1, 2, 3, …`. One of the chunks retrieved for Q5 was physical
+page 14, labelled "3", and the report cited it as `p.3`. The sentence was in the
+context, word for word, in both runs. Reading `p.3` as main-body page 3 was the
+grader's mistake, not the model's. It was found in docs/15, by reading the
+claims Ragas marked supported against the rebuilt context.
 
 Structural grounding stops a model answering a question it was given no context
 for. It does not stop a model padding a partially-supported answer with what it
-already knows, and it does not stop a model quoting the very document under
-retrieval from parametric memory. That is a considerably narrower guarantee
-than "the chain cannot answer from memory", and these runs are what narrowed
-it.
+already knows: Q6 shows that in all four runs. The stronger claim this page used
+to make, that a model will quote the very document under retrieval from memory,
+rested on Q5 alone and does not stand.
 
 ### What reproduced and what did not
 
@@ -224,7 +224,7 @@ Four runs, identical configuration, temperature 0:
 |---|---|---|---|---|
 | refusals held, both questions, both providers | yes | yes | yes | yes |
 | Nova pads Q6 from outside the context | yes | yes | yes | yes |
-| Nova recites p.14 on Q5, from pages 2–3 of context | no | no | yes | yes |
+| Nova states the p.14 sentence on Q5 (in context: labelled `p.3`, see above) | no | no | yes | yes |
 | `gpt-4o-mini`'s Q5 citation is degraded | yes | yes | yes | yes |
 | ...by inventing the range `p.2-3` | no | yes | no | no |
 | every answer cites its document, both providers | yes | yes | yes | yes |
@@ -240,11 +240,11 @@ are properties of a specific model meeting a specific question shape — a
 partially-supported comparison in one case, a multi-page answer in the other —
 and both were invisible until the same configuration was run four times.
 
-A third failure, Nova reciting page 14 on Q5, appears in half the runs and was
-found a different way: not by comparing runs, but by checking a claim in an
-answer against the source PDF. Grading against the retrieved chunk list alone
-would have passed it, because the claim is true and the document cited is
-correct. Some leaks are only visible from outside the report.
+A third failure was reported here, Nova reciting page 14 on Q5 in half the
+runs, found by checking a claim against the source PDF. It was not a failure:
+the page had been retrieved, under the label "3" (above). Checking against the
+PDF was right; checking against the page labels in the report was not enough,
+because a label is not a page.
 
 That is the argument for running an eval set more than once. A single run
 produces ten answers and no way to tell a property from an accident. The first

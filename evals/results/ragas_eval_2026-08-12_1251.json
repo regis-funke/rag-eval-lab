@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "report": "eval_2026-08-12_1251.md",
+    "model": "gpt-4o",
+    "ragas_version": "0.4.4",
+    "run_at": "2026-12-05T10:25:52",
+    "concurrency": 4,
+    "seconds": 166.85240158298984,
+    "usd": 1.10352348,
+    "chat_tokens": {
+      "input": 343282,
+      "output": 39779
+    },
+    "embedding_tokens": 1296,
+    "pass_at": 1.0
+  },
+  "rows": [
+    {
+      "question_id": "Q1",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 0.5,
+        "factual_f1": 0.5,
+        "answer_relevancy": 0.9999995350499754,
+        "context_precision": 0.8055555555287036
+      },
+      "errors": {},
+      "seconds": 41.017557541956194
+    },
+    {
+      "question_id": "Q1",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 0.5,
+        "factual_f1": 0.5,
+        "answer_relevancy": 0.9479491782289385,
+        "context_precision": 0.8055555555287036
+      },
+      "errors": {},
+      "seconds": 35.228933749953285
+    },
+    {
+      "question_id": "Q2",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 0.8333333333333334,
+        "factual_recall": 1.0,
+        "factual_f1": 0.5,
+        "answer_relevancy": 0.9411714386463377,
+        "context_precision": 0.9999999999666667
+      },
+      "errors": {},
+      "seconds": 40.3062704160111
+    },
+    {
+      "question_id": "Q2",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 0.7142857142857143,
+        "factual_recall": 1.0,
+        "factual_f1": 0.77,
+        "answer_relevancy": 0.9455476037661558,
+        "context_precision": 0.9999999999666667
+      },
+      "errors": {},
+      "seconds": 39.94089275004808
+    },
+    {
+      "question_id": "Q3",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_recall": 1.0,
+        "factual_f1": 1.0,
+        "answer_relevancy": 0.9999925685648378,
+        "context_precision": 0.8333333332916666
+      },
+      "errors": {},
+      "seconds": 29.50041679199785
+    },
+    {
+      "question_id": "Q3",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 0.46153846153846156,
+        "factual_recall": 1.0,
+        "factual_f1": 0.29,
+        "answer_relevancy": 0.9999925757677118,
+        "context_precision": 0.8333333332916666
+      },
+      "errors": {},
+      "seconds": 30.664449875010177
+    },
+    {
+      "question_id": "Q4",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 1.0,
+        "factual_f1": 1.0,
+        "answer_relevancy": 0.9042400410555055,
+        "context_precision": 0.8333333332916666
+      },
+      "errors": {},
+      "seconds": 26.903461333015002
+    },
+    {
+      "question_id": "Q4",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 1.0,
+        "factual_f1": 0.67,
+        "answer_relevancy": 0.9042400410555055,
+        "context_precision": 0.8333333332916666
+      },
+      "errors": {},
+      "seconds": 34.387855083914474
+    },
+    {
+      "question_id": "Q5",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 0.9,
+        "factual_recall": 0.78,
+        "factual_f1": 0.78,
+        "answer_relevancy": 0.9999994237707727,
+        "context_precision": 0.999999999975
+      },
+      "errors": {},
+      "seconds": 33.119923250051215
+    },
+    {
+      "question_id": "Q5",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": NaN,
+        "factual_recall": 1.0,
+        "factual_f1": 0.86,
+        "answer_relevancy": 0.9999996149313907,
+        "context_precision": 0.999999999975
+      },
+      "errors": {
+        "faithfulness": "IncompleteOutputException: The output is incomplete due to a max_tokens length limit."
+      },
+      "seconds": 30.75865437509492
+    },
+    {
+      "question_id": "Q6",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 0.8,
+        "factual_f1": 0.8,
+        "answer_relevancy": 0.7724301894135165,
+        "context_precision": 0.6388888888675925
+      },
+      "errors": {},
+      "seconds": 34.16131949995179
+    },
+    {
+      "question_id": "Q6",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 0.75,
+        "factual_recall": 1.0,
+        "factual_f1": 0.86,
+        "answer_relevancy": 0.8110700043584366,
+        "context_precision": 0.6388888888675925
+      },
+      "errors": {},
+      "seconds": 34.432360500097275
+    },
+    {
+      "question_id": "Q7",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 1.0,
+        "factual_f1": 1.0,
+        "answer_relevancy": 0.9231799198866728,
+        "context_precision": 0.7499999999625
+      },
+      "errors": {},
+      "seconds": 29.736140666995198
+    },
+    {
+      "question_id": "Q7",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 1.0,
+        "factual_f1": 1.0,
+        "answer_relevancy": 0.9230398685972586,
+        "context_precision": 0.7499999999625
+      },
+      "errors": {},
+      "seconds": 29.31531995802652
+    },
+    {
+      "question_id": "Q8",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 0.2,
+        "factual_recall": 0.5,
+        "factual_f1": 0.4,
+        "answer_relevancy": 0.7488420689566205,
+        "context_precision": 0.9166666666361111
+      },
+      "errors": {},
+      "seconds": 31.559548915945925
+    },
+    {
+      "question_id": "Q8",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 0.0,
+        "factual_f1": 0.0,
+        "answer_relevancy": 0.7472494101245143,
+        "context_precision": 0.99999999995
+      },
+      "errors": {},
+      "seconds": 34.306967290933244
+    },
+    {
+      "question_id": "Q9",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 0.25,
+        "factual_f1": 0.4,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.0
+      },
+      "errors": {},
+      "seconds": 34.00706450000871
+    },
+    {
+      "question_id": "Q9",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 1.0,
+        "factual_recall": 0.62,
+        "factual_f1": 0.53,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.0
+      },
+      "errors": {},
+      "seconds": 33.58955441694707
+    },
+    {
+      "question_id": "Q10",
+      "config": "gen-openai",
+      "scores": {
+        "faithfulness": 0.0,
+        "factual_recall": 0.0,
+        "factual_f1": 0.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.0
+      },
+      "errors": {},
+      "seconds": 25.01859241607599
+    },
+    {
+      "question_id": "Q10",
+      "config": "gen-bedrock",
+      "scores": {
+        "faithfulness": 0.5,
+        "factual_recall": 0.67,
+        "factual_f1": 0.8,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.0
+      },
+      "errors": {},
+      "seconds": 21.01445362495724
+    }
+  ]
+}
