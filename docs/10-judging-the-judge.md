@@ -24,7 +24,9 @@ context: the BERT PDF restarts its page labels in the appendix, and the `p.3`
 in the report was page 14. docs/15 found it. The argument for two judges does
 not depend on Q5; Q6 makes it on its own, in all four runs of docs/08. What the
 correction changes is the agreement figures and the section on what the judge
-misses, both below.
+misses, both below. A second hand grade was corrected on 7 December 2026: Q8,
+from pass to partial for both generators, because every answer drops the caveat
+the rubric tests (docs/15).
 
 | | sees | never sees |
 |---|---|---|
@@ -63,15 +65,21 @@ these *partial*; a per-claim list is what reproduces that.
 
 Two reports, each 20 answers (ten questions × two generators), judged by
 `openai:gpt-4o`. Published in August against the hand grades as recorded, and
-again with Nova's Q5 hand grade corrected (above; `agreement.corrected()`):
+again with two hand grades corrected (`agreement.corrected()`): Nova's Q5 up to
+pass (above), and Q8 down to partial for both generators (docs/15):
 
 | report | groundedness | correctness | groundedness, corrected | correctness, corrected |
 |---|---|---|---|---|
-| `judged_eval_2026-08-12_1203` | 18 / 20 | 17 / 20 | **19 / 20** (95%) | 18 / 20 (90%) |
-| `judged_eval_2026-08-12_1251` | 18 / 20 | 16 / 20 | **19 / 20** (95%) | 17 / 20 (85%) |
+| `judged_eval_2026-08-12_1203` | 18 / 20 | 17 / 20 | **17 / 20** (85%) | 16 / 20 (80%) |
+| `judged_eval_2026-08-12_1251` | 18 / 20 | 16 / 20 | **17 / 20** (85%) | 15 / 20 (75%) |
 
-Both judges were right about Nova's Q5 in both reports. The hand grade was
-wrong. The corrected columns are the ones to quote.
+Both judges were right about Nova's Q5 in both reports; the hand grade was
+wrong. On Q8 the hand grade and the correctness judge were both wrong: they
+passed answers that leave out the part of the expected answer the question
+tests. The groundedness judge loses Q8 too, but only because the one hand grade
+mixes content and support: the Q8 answers are fully grounded. The corrected
+columns are the ones to quote. Between 5 and 7 December they read 19/20 and
+18/20 · 17/20, with only Q5 corrected.
 
 **Groundedness is the more reliable judge, and it is the cheaper claim to make.**
 Deciding whether a sentence appears in a block of provided text is close to an
@@ -120,8 +128,10 @@ enough: the label "3" occurs twice in that file. It stood for four months and
 was found when Ragas marked the claim supported and its reason was checked
 against the rebuilt context (docs/15).
 
-With that corrected, the groundedness judge has one disagreement left in each
-report, Nova's Q3, and it errs the other way: it flags the description of
+With that corrected, the groundedness judge has three disagreements left in
+each report. Two are Q8, where the answers are grounded and the hand grade is
+partial for completeness (above). The third is Nova's Q3, and it errs the other
+way: it flags the description of
 next-sentence prediction as unsupported, and the hand grade passed the answer.
 The answer itself says NSP is "not explicitly detailed in the provided
 excerpts", so the judge has a case. That hand grade has not been re-checked and

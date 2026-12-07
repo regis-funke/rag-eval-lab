@@ -2,9 +2,9 @@
 
 The parse test doubles as a regression check on docs/10: read back from the
 committed judged report, the in-house judges must still agree with the hand
-grades 18/20 and 17/20, the figures docs/10 published. With Nova's Q5 hand
-grade corrected (docs/15) they become 19/20 and 18/20, and 19/20 and 17/20 in
-the second report.
+grades 18/20 and 17/20, the figures docs/10 published. With the hand grades
+corrected (Nova's Q5 up to pass, Q8 down to partial; docs/15) they become 17/20
+and 16/20, and 17/20 and 15/20 in the second report.
 """
 
 import math
@@ -99,11 +99,11 @@ def test_parse_judged_refuses_a_file_without_verdicts(tmp_path):
 @pytest.mark.parametrize(
     "name, published, fixed",
     [
-        ("judged_eval_2026-08-12_1203.md", (18, 17), (19, 18)),
-        ("judged_eval_2026-08-12_1251.md", (18, 16), (19, 17)),
+        ("judged_eval_2026-08-12_1203.md", (18, 17), (17, 16)),
+        ("judged_eval_2026-08-12_1251.md", (18, 16), (17, 15)),
     ],
 )
-def test_correcting_nova_q5_moves_both_judges_up_by_one(name, published, fixed):
+def test_corrections_q5_up_and_q8_down_give_the_quoted_figures(name, published, fixed):
     judged = parse_judged(RESULTS_DIR / name)
 
     def counts(rows):
@@ -112,9 +112,15 @@ def test_correcting_nova_q5_moves_both_judges_up_by_one(name, published, fixed):
 
     assert counts(judged) == published
     assert counts(corrected(judged, name)) == fixed
-    # The one groundedness disagreement left is Nova's Q3, in both reports.
+    # Groundedness disagreements left: Nova's Q3, and Q8 for both generators,
+    # where the answers are grounded but incomplete and the one hand grade
+    # mixes the two (docs/10).
     left = agreement(corrected(judged, name), "judge_groundedness")["misses"]
-    assert [(m["question_id"], m["config"]) for m in left] == [("Q3", "gen-bedrock")]
+    assert sorted((m["question_id"], m["config"]) for m in left) == [
+        ("Q3", "gen-bedrock"),
+        ("Q8", "gen-bedrock"),
+        ("Q8", "gen-openai"),
+    ]
 
 
 def test_corrected_leaves_other_reports_alone():

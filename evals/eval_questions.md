@@ -192,6 +192,11 @@ version, taking the corpus to 219 pages and 872 chunks. Page labels for Q1 and
 Q2 happen to be unchanged, so the grades below still stand, but any re-run will
 produce a fresh report rather than an identical one.
 
+> **Corrected December 2026 (docs/15):** Q8 is *partial* in all four
+> configurations, not pass. Every answer drops "adapting Wq alone needs a larger
+> r", the caveat this file names as the part most likely to be dropped. The
+> table keeps the grades as recorded; corrected totals are 6, 6, 7 and 9 passes.
+
 | Q | base-1000-k4 | large-1500-k4 | base-1000-k7 | emb-large-1000-k4 |
 |---|---|---|---|---|
 | Q1 | pass | pass | pass | pass |
@@ -219,7 +224,8 @@ produce a fresh report rather than an identical one.
 
 **The embedding model mattered more than anything else tested.** Switching from
 `text-embedding-3-small` to `-large` at identical chunk size and k took the score
-from 7/10 to 10/10, fixing both failures that chunk size and k could not. It is
+from 7/10 to 10/10 (6/10 to 9/10 with Q8 corrected, see above), fixing both
+failures that chunk size and k could not. It is
 also the cheapest configuration to generate with — fewer context characters than
 k=7 and the fastest mean generation time. Chunk size and k had absorbed far more
 tuning effort for far less return.

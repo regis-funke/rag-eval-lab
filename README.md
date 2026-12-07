@@ -14,15 +14,21 @@ corrected.
 ## Headline result
 
 Swapping the embedding model from `text-embedding-3-small` to `-large` took the
-score from **7/10 to 10/10** — a larger gain than chunk size or retrieval depth,
+score from **6/10 to 9/10** — a larger gain than chunk size or retrieval depth,
 both of which had absorbed far more tuning effort.
 
-| Configuration | Score |
-|---|---|
-| 1000/150, k=4, `-small` | 7 / 10 |
-| 1500/200, k=4, `-small` | 7 / 10 |
-| 1000/150, k=7, `-small` | 8 / 10 |
-| **1000/150, k=4, `-large`** | **10 / 10** |
+| Configuration | Score | as first graded |
+|---|---|---|
+| 1000/150, k=4, `-small` | 6 / 10 | 7 / 10 |
+| 1500/200, k=4, `-small` | 6 / 10 | 7 / 10 |
+| 1000/150, k=7, `-small` | 7 / 10 | 8 / 10 |
+| **1000/150, k=4, `-large`** | **9 / 10** | 10 / 10 |
+
+*Corrected December 2026:* Q8 was first graded pass in every configuration,
+but every answer drops the caveat the question tests ("adapting Wq alone needs a
+larger r"), so by the rubric each is partial. Every score drops by one; the gap
+and the ranking do not change ([15 — Ragas](docs/15-ragas.md), where the
+omission was found).
 
 It fixed both failures that chunk size and `k` could not, while generating from
 *less* context than k=7. Full reasoning: [01 — embedding model](docs/01-embedding-model.md).
@@ -46,12 +52,12 @@ are known and queued, not omissions.
 | Negative results kept | MMR rejected; reversals left in place, including a measurement error and a hypothetical that flattered its own conclusion | [03](docs/03-mmr-rejected.md) · [06](docs/06-revised-conclusions.md) · [08](docs/08-providers.md) · [09](docs/09-tracing.md) |
 | Tracing and observability | optional Langfuse on chain, agent, API and sweep, tagged per configuration; cost per answer measured, and this page's own prediction refuted | [`src/tracing.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/tracing.py) · [09](docs/09-tracing.md) |
 | Structured outputs (schema-enforced) | Pydantic verdicts via the provider's JSON-schema mode, not prompt-instructed JSON | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) |
-| LLM-as-a-judge evaluation | two judges, blind to each other's input, validated against hand grades: groundedness 19/20 twice, correctness 18/20 then 17/20 — corrected in December from 18, 17 and 16 after a hand grade turned out wrong (docs/15); the misses are the interesting part | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) · [10](docs/10-judging-the-judge.md) · [judged reports](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results) |
+| LLM-as-a-judge evaluation | two judges, blind to each other's input, validated against hand grades: groundedness 17/20 twice, correctness 16/20 then 15/20 — corrected in December from 18, 17 and 16 after two hand grades turned out wrong, one in each direction (docs/15); the misses are the interesting part | [`src/judge.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/judge.py) · [10](docs/10-judging-the-judge.md) · [judged reports](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results) |
 | The two judges disagree by design | the model that stayed in context scored *worse* on answer quality than the one that leaked from memory, so optimising on quality alone tunes a system toward ungrounded output | [10](docs/10-judging-the-judge.md) |
 | MCP server and client | three tools on the official SDK (mcp 2.x), one wrapping `POST /ask`; the docs/05 agent as MCP client; measured against the in-code tool over 4 runs × 22 questions: transport costs nothing measurable, `list_papers` takes corpus questions from 13/20 to 20/20 | [`src/mcp_server.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/mcp_server.py) · [`src/agent_mcp.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent_mcp.py) · [11](docs/11-mcp.md) |
 | Multi-agent orchestration | LangGraph supervisor with researcher, writer and a verifier on a cheaper model, over the MCP tools; benchmarked against one agent with the same tools, 4 runs × 22 questions: grounded 77/80 vs 71/80, at 2.9× the cost and 3.6× the latency; the LLM supervisor was overruled by code guards 78 times in 88 questions | [`src/multi_agent.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/multi_agent.py) · [12](docs/12-multi-agent.md) |
 | Tested, with CI | pytest over retrieval, `POST /ask`, both judges, ingest cleaning, the eval scoring rules, the MCP tools, the multi-agent graph and the Ragas comparison; coverage 19% → 55%; GitHub Actions runs ruff and pytest on every push, no secrets needed; reproducing CI in a clean clone found a path bug the existing setup hid | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) · [`ci.yml`](https://github.com/regis-funke/rag-eval-lab/blob/main/.github/workflows/ci.yml) · [Tests and CI](#tests-and-ci) |
-| Ragas, validated against hand grades | Ragas 0.4.4 on the same twenty answers and the same model as the in-house judges, metric-to-grade rule fixed before scoring: `faithfulness` 11/20 and `factual_recall` 8/20 in both reports, against 18/20 and 17/20 · 16/20 for the in-house judges on the hand grades as recorded; every disagreement traced to the claims Ragas extracted. Reading them found one of those hand grades wrong since August: the BERT PDF restarts its page labels in the appendix, so `p.3` was page 14 and Nova's Q5 was grounded. Corrected, the in-house judges reach 19/20 and 18/20 · 17/20 | [`src/ragas_eval.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/ragas_eval.py) · [`src/agreement.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agreement.py) · [15](docs/15-ragas.md) |
+| Ragas, validated against hand grades | Ragas 0.4.4 on the same twenty answers and the same model as the in-house judges, metric-to-grade rule fixed before scoring: `faithfulness` 11/20 and `factual_recall` 8/20 in both reports, against 18/20 and 17/20 · 16/20 for the in-house judges on the hand grades as recorded; every disagreement traced to the claims Ragas extracted. Reading them found two of those hand grades wrong since August: the BERT PDF restarts its page labels in the appendix, so `p.3` was page 14 and Nova's Q5 was grounded; and every Q8 answer drops the caveat the question tests, which Ragas caught and the hand grade did not. Corrected, the in-house judges reach 17/20 and 16/20 · 15/20, Ragas 13/20 · 11/20 and 10/20 | [`src/ragas_eval.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/ragas_eval.py) · [`src/agreement.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agreement.py) · [15](docs/15-ragas.md) |
 | Hybrid retrieval and reranking | *queued* | — |
 
 ## Example

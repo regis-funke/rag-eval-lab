@@ -35,8 +35,9 @@ CHROMA_DIR = REPO_ROOT / "chroma_db"
 # Must match EMBEDDING_MODEL in query.py: a store built with one model can only
 # be searched with the same model, since the vectors live in its space.
 #
-# text-embedding-3-large after the eval sweep: it scored 10/10 where the -small
-# store scored 7/10 at the same chunk size and k. It was the highest-leverage
+# text-embedding-3-large after the eval sweep: it scored 9/10 where the -small
+# store scored 6/10 at the same chunk size and k (first graded 10 and 7; Q8
+# corrected, docs/15). It was the highest-leverage
 # variable by a distance - larger than chunk size or k, which neither fixed the
 # two failures it fixed. It also halved the pipeline's sensitivity to how a
 # question is worded: a vague query that -small answered by ranking a title page

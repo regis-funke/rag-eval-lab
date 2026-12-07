@@ -1,19 +1,25 @@
 # 01 — Embedding model: the variable that mattered most
 
-**Result: `text-embedding-3-small` → `-large` took the eval score from 7/10 to
-10/10.** Larger than any gain from chunk size or retrieval depth, both of which
+**Result: `text-embedding-3-small` → `-large` took the eval score from 6/10 to
+9/10.** Larger than any gain from chunk size or retrieval depth, both of which
 had absorbed far more tuning effort.
 
 Measured on the ten-question eval set in [`../evals/eval_questions.md`](../evals/eval_questions.md),
 with expected answers verified against the source PDFs. Full answers per
 configuration are in [`../evals/results/`](https://github.com/regis-funke/rag-eval-lab/tree/main/evals/results).
 
-| Configuration | Score |
-|---|---|
-| 1000/150, k=4, `-small` | 7 / 10 |
-| 1500/200, k=4, `-small` | 7 / 10 |
-| 1000/150, k=7, `-small` | 8 / 10 |
-| **1000/150, k=4, `-large`** | **10 / 10** |
+| Configuration | Score | as first graded |
+|---|---|---|
+| 1000/150, k=4, `-small` | 6 / 10 | 7 / 10 |
+| 1500/200, k=4, `-small` | 6 / 10 | 7 / 10 |
+| 1000/150, k=7, `-small` | 7 / 10 | 8 / 10 |
+| **1000/150, k=4, `-large`** | **9 / 10** | 10 / 10 |
+
+*Corrected December 2026:* Q8 was first graded pass in every configuration,
+but every answer drops the caveat the question tests ("adapting Wq alone needs a
+larger r"), so by the rubric each is partial. Every score drops by one; the gap
+and the ranking do not change ([15 — Ragas](15-ragas.md), where the
+omission was found).
 
 ## Why it is the interesting result
 

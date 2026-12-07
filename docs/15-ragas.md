@@ -1,12 +1,15 @@
-# 15 — Ragas next to the in-house judges, and a hand grade that was wrong
+# 15 — Ragas next to the in-house judges, and two hand grades that were wrong
 
 **Decision: Ragas stays a measured comparison, not a replacement. On the same
 twenty answers, on the same model, Ragas agreed with the hand grades 11/20
 (`faithfulness`) and 8/20 (`factual_recall`) in both reports. The in-house
 judges agreed 18/20 (groundedness) and 17/20 then 16/20 (correctness). Most of
 the gap comes from how the references in this repo are written, and from
-refusals. And reading why Ragas disagreed turned up a hand-grading error from
-August that both in-house judges had been right about all along.**
+refusals. And reading why Ragas disagreed turned up two hand grades from August
+that were wrong: Nova's Q5, where both in-house judges had been right, and Q8,
+where Ragas was. With both corrected, the in-house judges agree 17/20
+(groundedness) and 16/20 then 15/20 (correctness), Ragas 13/20 then 11/20
+(`faithfulness`) and 10/20 (`factual_recall`).**
 
 ```bash
 pip install -r requirements-ragas.txt   # optional; CI does not install it
@@ -153,14 +156,16 @@ chunk 0  metadata page=13  page_label="3"   "… GPT uses a sentence separator (
 the report wrote it as `p.3`, and the hand grade read that as main-body page 3.
 The sentence was in the context, word for word, in both reports.
 
-So the hand grade was wrong, and both in-house judges were right in both reports:
+So the hand grade was wrong, and both in-house judges were right in both reports.
+The figures with this correction alone, and with Q8 corrected as well (next
+section), which are the ones to quote:
 
-| | as published | corrected |
-|---|---|---|
-| groundedness judge, `_1203` / `_1251` | 18 / 20 · 18 / 20 | **19 / 20 · 19 / 20** |
-| correctness judge, `_1203` / `_1251` | 17 / 20 · 16 / 20 | **18 / 20 · 17 / 20** |
-| Ragas `factual_recall`, both | 8 / 20 | 9 / 20 |
-| Ragas `faithfulness`, both | 11 / 20 | 11 / 20 (no score stays a miss) |
+| | as published | Q5 corrected | **Q5 and Q8 corrected** |
+|---|---|---|---|
+| groundedness judge, `_1203` / `_1251` | 18 / 20 · 18 / 20 | 19 / 20 · 19 / 20 | **17 / 20 · 17 / 20** |
+| correctness judge, `_1203` / `_1251` | 17 / 20 · 16 / 20 | 18 / 20 · 17 / 20 | **16 / 20 · 15 / 20** |
+| Ragas `faithfulness`, `_1203` / `_1251` | 11 / 20 · 11 / 20 | 11 / 20 · 11 / 20 (no score stays a miss) | **13 / 20 · 11 / 20** |
+| Ragas `factual_recall`, both | 8 / 20 | 9 / 20 | **10 / 20** |
 
 `src/ingest.py` already warned that `page_label` can differ from the index. The
 citation format `p.<label>` is ambiguous for exactly this paper, and it misled
@@ -178,8 +183,22 @@ question file itself says "the caveat about Wq alone is the part most likely to
 be dropped". Both generators dropped it, in both reports. The hand grade and the
 in-house correctness judge passed them; Ragas `factual_recall` did not. By the
 letter of the rubric ("omits part of the expected answer"), that is *partial*.
-This is left as an open question for the hand grades, not counted as a
-correction.
+
+**Decided 7 December 2026: partial, everywhere.** The caveat was in the
+retrieved context: LoRA page 10, the sentence the answers paraphrase, reads "a
+rank as small as one suffices for adapting both Wq and Wv on these datasets
+while training Wq alone needs a larger r". The answers kept the first half and
+dropped the second. The same omission is in all four configurations of the
+docs/01 sweep, so the correction applies there too: the sweep's scores become
+6, 6, 7 and 9 out of 10 instead of 7, 7, 8 and 10 (docs/01). The reports keep
+the grades as recorded, with a note at the Q8 entry;
+`agreement.HAND_CORRECTIONS` holds the correction for the judged reports.
+
+What it does to the judges is worth reading carefully. The correctness judge
+passed an incomplete answer: a real miss, the same kind as the hand grade's.
+The groundedness judge also loses Q8, but it was not wrong: every claim in those
+answers is in the context. It loses because the one hand grade per answer mixes
+content and support (above, and docs/10). Its 17/20 understates it by two.
 
 ## Stability
 
@@ -236,7 +255,11 @@ and `context_precision` makes one call per chunk.
   metric does not.
 - **`p.<label>` citations are ambiguous** wherever a PDF restarts its page
   labels. The fix is to cite the page index, or label plus section; not done.
-- **Q8's hand grade** is open (above).
+- **One hand grade per answer** still mixes content and support. Q8 shows the
+  cost: a grounded but incomplete answer counts against the groundedness judge.
+  Separate hand grades for support and for completeness would fix it; not done.
+- **Q8's hand grade** was decided on 7 Dec 2026 (above). Nova's Q3 is still as
+  recorded and has not been re-checked (docs/10).
 
 ---
 

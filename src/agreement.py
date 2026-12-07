@@ -10,9 +10,12 @@ and support: Nova's Q6 is *partial* because it adds a claim the retrieved
 context does not carry. docs/10 compares both judges against that one grade,
 and so does everything here.
 
-**Hand grades can be wrong, and one was.** Nova's Q5 was graded *partial* in
+**Hand grades can be wrong, and two were.** Nova's Q5 was graded *partial* in
 both August reports for a claim that was in the context all along: the BERT PDF
-restarts its page labels in the appendix, and `p.3` was page 14 (docs/15). The
+restarts its page labels in the appendix, and `p.3` was page 14 (docs/15). Q8
+was graded *pass* for every answer, although every answer drops the caveat the
+rubric names ("adapting Wq alone needs a larger r"); by the rubric that is
+*partial* (docs/15, decided 7 Dec 2026). The
 reports keep the grade as recorded; `HAND_CORRECTIONS` holds the correction and
 `corrected()` applies it, so both the published and the corrected figures can be
 read back from the same files. Where a grader measures something the hand
@@ -48,9 +51,13 @@ NO_SCORE = "no score"
 # Corrections to hand grades found after a report was written, per judged report.
 # Nova's Q5: the [SEP]/[CLS] sentence was in the retrieved context, on the BERT
 # appendix page labelled "3" (physical page 14), in both reports (docs/15).
+# Q8, both generators: the answers omit "adapting Wq alone needs a larger r",
+# which the rubric names as the part being tested. The sentence was in the
+# retrieved context (LoRA p.10). Partial by the rubric (docs/15, 7 Dec 2026).
+_Q8_PARTIAL = {("Q8", "gen-openai"): "partial", ("Q8", "gen-bedrock"): "partial"}
 HAND_CORRECTIONS = {
-    "judged_eval_2026-08-12_1203.md": {("Q5", "gen-bedrock"): "pass"},
-    "judged_eval_2026-08-12_1251.md": {("Q5", "gen-bedrock"): "pass"},
+    "judged_eval_2026-08-12_1203.md": {("Q5", "gen-bedrock"): "pass", **_Q8_PARTIAL},
+    "judged_eval_2026-08-12_1251.md": {("Q5", "gen-bedrock"): "pass", **_Q8_PARTIAL},
 }
 
 

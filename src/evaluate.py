@@ -72,7 +72,7 @@ RESULTS_DIR = REPO_ROOT / "evals" / "results"
 # below are byte-for-byte the comparison they always were.
 #
 # These four are the sweep of 2026-08-06, kept so the result is reproducible.
-# emb-large-1000-k4 won 10/10 and is now the default in ingest.py and query.py;
+# emb-large-1000-k4 won, 9/10 (first graded 10/10; Q8 corrected, docs/15), and is now the default in ingest.py and query.py;
 # see the Results section of evals/eval_questions.md.
 CONFIGS = [
     {
