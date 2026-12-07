@@ -1,0 +1,11 @@
+# Optional: only for src/mlflow_eval.py (docs/13).
+#     pip install -r requirements.txt -r requirements-mlflow.txt
+#
+# Kept out of requirements.txt for the same reason as Ragas: it pulls in
+# Flask, SQLAlchemy, scikit-learn and the Databricks SDK, which nothing else
+# here needs, and CI does not run MLflow: the tests for src/mlflow_eval.py use
+# fakes and pass without it installed. Installs alongside requirements.txt and
+# requirements-ragas.txt without moving any pinned version (pip check clean).
+#
+# Judges run through MLflow's own OpenAI client; litellm is not needed.
+mlflow==3.18.0

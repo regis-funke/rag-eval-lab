@@ -56,8 +56,9 @@ are known and queued, not omissions.
 | The two judges disagree by design | the model that stayed in context scored *worse* on answer quality than the one that leaked from memory, so optimising on quality alone tunes a system toward ungrounded output | [10](docs/10-judging-the-judge.md) |
 | MCP server and client | three tools on the official SDK (mcp 2.x), one wrapping `POST /ask`; the docs/05 agent as MCP client; measured against the in-code tool over 4 runs × 22 questions: transport costs nothing measurable, `list_papers` takes corpus questions from 13/20 to 20/20 | [`src/mcp_server.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/mcp_server.py) · [`src/agent_mcp.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agent_mcp.py) · [11](docs/11-mcp.md) |
 | Multi-agent orchestration | LangGraph supervisor with researcher, writer and a verifier on a cheaper model, over the MCP tools; benchmarked against one agent with the same tools, 4 runs × 22 questions: grounded 77/80 vs 71/80, at 2.9× the cost and 3.6× the latency; the LLM supervisor was overruled by code guards 78 times in 88 questions | [`src/multi_agent.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/multi_agent.py) · [12](docs/12-multi-agent.md) |
-| Tested, with CI | pytest over retrieval, `POST /ask`, both judges, ingest cleaning, the eval scoring rules, the MCP tools, the multi-agent graph and the Ragas comparison; coverage 19% → 55%; GitHub Actions runs ruff and pytest on every push, no secrets needed; reproducing CI in a clean clone found a path bug the existing setup hid | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) · [`ci.yml`](https://github.com/regis-funke/rag-eval-lab/blob/main/.github/workflows/ci.yml) · [Tests and CI](#tests-and-ci) |
+| Tested, with CI | pytest over retrieval, `POST /ask`, both judges, ingest cleaning, the eval scoring rules, the MCP tools, the multi-agent graph and the Ragas and MLflow comparisons; coverage 19% → 56%; GitHub Actions runs ruff and pytest on every push, no secrets needed; reproducing CI in a clean clone found a path bug the existing setup hid | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) · [`ci.yml`](https://github.com/regis-funke/rag-eval-lab/blob/main/.github/workflows/ci.yml) · [Tests and CI](#tests-and-ci) |
 | Ragas, validated against hand grades | Ragas 0.4.4 on the same twenty answers and the same model as the in-house judges, metric-to-grade rule fixed before scoring: `faithfulness` 11/20 and `factual_recall` 8/20 in both reports, against 18/20 and 17/20 · 16/20 for the in-house judges on the hand grades as recorded; every disagreement traced to the claims Ragas extracted. Reading them found two of those hand grades wrong since August: the BERT PDF restarts its page labels in the appendix, so `p.3` was page 14 and Nova's Q5 was grounded; and every Q8 answer drops the caveat the question tests, which Ragas caught and the hand grade did not. Corrected, the in-house judges reach 17/20 and 16/20 · 15/20, Ragas 13/20 · 11/20 and 10/20 | [`src/ragas_eval.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/ragas_eval.py) · [`src/agreement.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agreement.py) · [15](docs/15-ragas.md) |
+| MLflow judges, validated against hand grades | MLflow 3.18 `mlflow.genai.evaluate` on the same twenty answers, replayed as traces with a RETRIEVER span, same model, verdict-to-grade rule fixed before running. `make_judge` with the in-house correctness prompt gives the in-house judge's grade 39/40 times, so the rubric moves onto MLflow (and Databricks) without loss. The built-in judges reach 13–15/20 (groundedness) and 13–17/20 (correctness) on the corrected hand grades; every miss is a *partial* a yes / no judge cannot give, a refusal, or one verdict against its own rationale. Run twice, 7 of 40 built-in `correctness` verdicts changed, all on the contested answers. Run on a Databricks workspace too, where MLflow silently dropped verdicts it failed to write until the token was pinned per run | [`src/mlflow_eval.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/mlflow_eval.py) · [13](docs/13-mlflow-judges.md) |
 | Hybrid retrieval and reranking | *queued* | — |
 
 ## Example
@@ -211,9 +212,10 @@ run in [GitHub Actions](.github/workflows/ci.yml) on every push.
 | MCP | three tools, schemas, structured results, every error path, one real stdio run; the client adapter |
 | Multi-agent graph | the path research → write → verify; one revision carrying the flagged claims; every guard, incl. the small-talk loop from the first live run; evidence taken from tool output, not the summary |
 | Cost per answer | price lookup by model prefix; cached input discounted; docs/09's measured $0.000200 reproduced |
+| MLflow judges | yes / no never read as partial; the rubric is the in-house prompt verbatim; the replayed trace carries the generator's chunk text; verdicts, errors and tokens read back off traces; Databricks needs a workspace path and gets one token per run; silently missing verdicts are listed; docs/13's figures recomputed from the committed runs; the module imports without MLflow installed |
 | Agreement and Ragas | the fixed score-to-grade rule; docs/10's published and corrected figures read back from the committed judged reports; each Ragas metric gets only its own inputs (correctness never sees the context); a failing or stuck metric scores NaN instead of holding the run; the module imports without Ragas installed |
 
-Coverage went from 19% (MCP tests only) to 51%, and to 55% with docs/15. The uncovered half is mostly the
+Coverage went from 19% (MCP tests only) to 51%, to 55% with docs/15 and 56% with docs/13. The uncovered half is mostly the
 `run()`/`main()` code of the scripts that call real models. Measuring that is
 the evaluation's job, not a unit test's.
 
@@ -278,6 +280,7 @@ Each page is one decision, what was measured, and what it ruled out.
 | [10 — Judging the judge](docs/10-judging-the-judge.md) | Two judges that reward opposite behaviour, and the hand grade that was wrong |
 | [11 — MCP](docs/11-mcp.md) | The pipeline as an MCP server; what the transport changes, and what a choice of tools changes |
 | [12 — Multi-agent](docs/12-multi-agent.md) | A supervisor and three specialists against one agent with the same tools: what the extra roles buy, and what they cost |
+| [13 — MLflow judges](docs/13-mlflow-judges.md) | MLflow's built-in judges and a `make_judge` rubric on the same answers: the harness changes nothing, the built-in prompts do, and the verdicts that move between identical runs |
 | [15 — Ragas](docs/15-ragas.md) | Ragas next to the in-house judges on the same answers: where it disagrees with the hand grades and why, and the hand grade it showed to be wrong |
 
 ## Layout
@@ -299,6 +302,9 @@ Each page is one decision, what was measured, and what it ruled out.
 │   ├── evaluate_mcp.py   # direct vs. MCP agent: answers, tool choice, latency
 │   ├── multi_agent.py    # LangGraph supervisor: researcher, writer, verifier
 │   ├── evaluate_multi.py # single vs. multi: correctness, groundedness, latency, cost
+│   ├── agreement.py      # one definition of "agrees with the hand grade", for every grader
+│   ├── ragas_eval.py     # Ragas on the hand-graded answers (docs/15)
+│   ├── mlflow_eval.py    # MLflow judges on replayed traces, local or Databricks (docs/13)
 │   └── load_test.py      # concurrency check behind docs/07
 ├── evals/
 │   ├── eval_questions.md # the ten-question set, rubric and expected answers
@@ -310,6 +316,8 @@ Each page is one decision, what was measured, and what it ruled out.
 ├── chroma_db/            # vector store (gitignored, rebuildable)
 ├── ruff.toml             # lint rules, listed explicitly
 ├── requirements-dev.txt  # + ruff, pytest-cov
+├── requirements-ragas.txt  # optional: Ragas (docs/15)
+├── requirements-mlflow.txt # optional: MLflow (docs/13)
 └── requirements.txt
 ```
 
