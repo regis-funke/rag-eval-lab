@@ -17,3 +17,7 @@ PROVIDER_SWAP_PLAN.md
 # Coverage output
 .coverage
 coverage.xml
+
+# MLflow local tracking store (src/mlflow_eval.py)
+mlruns/
+mlartifacts/

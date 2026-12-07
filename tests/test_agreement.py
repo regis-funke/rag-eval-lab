@@ -126,3 +126,13 @@ def test_corrections_q5_up_and_q8_down_give_the_quoted_figures(name, published, 
 def test_corrected_leaves_other_reports_alone():
     data = [{"question_id": "Q5", "config": "gen-bedrock", "hand": "partial"}]
     assert corrected(data, "judged_eval_2099-01-01_0000.md") == data
+
+
+def test_pass_or_below_keeps_no_score_and_no_reference_apart():
+    from agreement import NO_SCORE, pass_or_below
+
+    assert [pass_or_below(g) for g in ("pass", "partial", "fail")] == [
+        "pass", "below pass", "below pass"]
+    # Neither may turn into an agreement with something else.
+    assert pass_or_below(None) is None
+    assert pass_or_below(NO_SCORE) == NO_SCORE

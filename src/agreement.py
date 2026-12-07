@@ -72,6 +72,17 @@ def grade_from_score(score, pass_at=PASS_AT, fail_at=FAIL_AT):
     return "partial"
 
 
+def pass_or_below(grade):
+    """A grade on the two-level scale a yes / no judge works on (docs/13).
+
+    Partial and fail are both below pass. None stays None (no reference grade),
+    and no score stays no score, so neither turns into an agreement.
+    """
+    if grade is None or grade == NO_SCORE:
+        return grade
+    return "pass" if grade == "pass" else "below pass"
+
+
 def agreement(rows, key, against="hand"):
     """Count agreement of rows[key] with rows[against], and list every miss.
 
