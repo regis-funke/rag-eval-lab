@@ -1,0 +1,1728 @@
+{
+  "meta": {
+    "k": 4,
+    "candidates": 20,
+    "rrf_k": 60,
+    "rerank_n": 20,
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "store": "eval_stores/text-embedding-3-large_1000_150",
+    "bm25_build_s": 0.09094708296470344,
+    "reranker_load_s": 1.4456580000696704
+  },
+  "summary": {
+    "Q1-Q8 (eval set)": {
+      "vector": {
+        "n": 8,
+        "all_pages": 7,
+        "all_chunks": 7,
+        "all_docs": 7,
+        "chunks_found": 9,
+        "evidence_needed": 10,
+        "in_pool": 7,
+        "first_rank_1": 5,
+        "mrr": 0.7395833333333334,
+        "median_latency_s": 0.22276777104707435
+      },
+      "hybrid": {
+        "n": 8,
+        "all_pages": 7,
+        "all_chunks": 7,
+        "all_docs": 7,
+        "chunks_found": 9,
+        "evidence_needed": 10,
+        "in_pool": 8,
+        "first_rank_1": 5,
+        "mrr": 0.7604166666666666,
+        "median_latency_s": 0.2231521669891663
+      },
+      "hybrid-rerank": {
+        "n": 8,
+        "all_pages": 6,
+        "all_chunks": 5,
+        "all_docs": 7,
+        "chunks_found": 7,
+        "evidence_needed": 10,
+        "in_pool": 8,
+        "first_rank_1": 6,
+        "mrr": 0.75,
+        "median_latency_s": 0.5918551665381528
+      },
+      "vector-rerank": {
+        "n": 8,
+        "all_pages": 6,
+        "all_chunks": 5,
+        "all_docs": 7,
+        "chunks_found": 7,
+        "evidence_needed": 10,
+        "in_pool": 7,
+        "first_rank_1": 6,
+        "mrr": 0.75,
+        "median_latency_s": 0.6051559170591645
+      }
+    },
+    "two-document questions (Q6, X1-X5)": {
+      "vector": {
+        "n": 6,
+        "all_pages": 2,
+        "all_chunks": 2,
+        "all_docs": 2,
+        "chunks_found": 6,
+        "evidence_needed": 12,
+        "in_pool": 2,
+        "first_rank_1": 2,
+        "mrr": 0.4583333333333333,
+        "median_latency_s": 0.21811889548553154
+      },
+      "hybrid": {
+        "n": 6,
+        "all_pages": 2,
+        "all_chunks": 2,
+        "all_docs": 3,
+        "chunks_found": 7,
+        "evidence_needed": 12,
+        "in_pool": 5,
+        "first_rank_1": 1,
+        "mrr": 0.4583333333333333,
+        "median_latency_s": 0.21925150003517047
+      },
+      "hybrid-rerank": {
+        "n": 6,
+        "all_pages": 1,
+        "all_chunks": 1,
+        "all_docs": 4,
+        "chunks_found": 6,
+        "evidence_needed": 12,
+        "in_pool": 4,
+        "first_rank_1": 3,
+        "mrr": 0.6666666666666666,
+        "median_latency_s": 0.5665587079711258
+      },
+      "vector-rerank": {
+        "n": 6,
+        "all_pages": 1,
+        "all_chunks": 1,
+        "all_docs": 3,
+        "chunks_found": 5,
+        "evidence_needed": 12,
+        "in_pool": 2,
+        "first_rank_1": 3,
+        "mrr": 0.5833333333333334,
+        "median_latency_s": 0.6708142915158533
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "Q1",
+      "mode": "vector",
+      "sources": [
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.7",
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.6"
+      ],
+      "pdf_pages": [
+        6,
+        7,
+        6,
+        6
+      ],
+      "offsets": [
+        2703,
+        0,
+        0,
+        1800
+      ],
+      "latency_s": 0.23690775001887232,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q1",
+      "mode": "hybrid",
+      "sources": [
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.7",
+        "attention-is-all-you-need.pdf p.6"
+      ],
+      "pdf_pages": [
+        6,
+        6,
+        7,
+        6
+      ],
+      "offsets": [
+        2703,
+        0,
+        0,
+        1800
+      ],
+      "latency_s": 0.23668470804113895,
+      "pool_size": 29,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q1",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.7"
+      ],
+      "pdf_pages": [
+        6,
+        6,
+        6,
+        7
+      ],
+      "offsets": [
+        2703,
+        0,
+        1800,
+        0
+      ],
+      "latency_s": 0.5910085410578176,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q1",
+      "mode": "vector-rerank",
+      "sources": [
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.6",
+        "attention-is-all-you-need.pdf p.7"
+      ],
+      "pdf_pages": [
+        6,
+        6,
+        6,
+        7
+      ],
+      "offsets": [
+        2703,
+        0,
+        1800,
+        0
+      ],
+      "latency_s": 0.54988216701895,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q2",
+      "mode": "vector",
+      "sources": [
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.3"
+      ],
+      "pdf_pages": [
+        4,
+        4,
+        4,
+        3
+      ],
+      "offsets": [
+        0,
+        1706,
+        855,
+        885
+      ],
+      "latency_s": 0.22523304203059524,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 3,
+      "in_pool": true
+    },
+    {
+      "id": "Q2",
+      "mode": "hybrid",
+      "sources": [
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.3",
+        "attention-is-all-you-need.pdf p.4"
+      ],
+      "pdf_pages": [
+        4,
+        4,
+        3,
+        4
+      ],
+      "offsets": [
+        0,
+        1706,
+        885,
+        855
+      ],
+      "latency_s": 0.19395824999082834,
+      "pool_size": 31,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 4,
+      "in_pool": true
+    },
+    {
+      "id": "Q2",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.3",
+        "attention-is-all-you-need.pdf p.4"
+      ],
+      "pdf_pages": [
+        4,
+        4,
+        3,
+        4
+      ],
+      "offsets": [
+        855,
+        0,
+        885,
+        1706
+      ],
+      "latency_s": 0.592701792018488,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q2",
+      "mode": "vector-rerank",
+      "sources": [
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.4",
+        "attention-is-all-you-need.pdf p.3",
+        "attention-is-all-you-need.pdf p.4"
+      ],
+      "pdf_pages": [
+        4,
+        4,
+        3,
+        4
+      ],
+      "offsets": [
+        855,
+        0,
+        885,
+        1706
+      ],
+      "latency_s": 0.5797837090212852,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q3",
+      "mode": "vector",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5"
+      ],
+      "pdf_pages": [
+        4,
+        4,
+        3,
+        5
+      ],
+      "offsets": [
+        765,
+        1576,
+        0,
+        1599
+      ],
+      "latency_s": 0.24086249992251396,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 3,
+      "in_pool": true
+    },
+    {
+      "id": "Q3",
+      "mode": "hybrid",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        4,
+        3,
+        3,
+        14
+      ],
+      "offsets": [
+        765,
+        883,
+        0,
+        826
+      ],
+      "latency_s": 0.21611316700000316,
+      "pool_size": 29,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 3,
+      "in_pool": true
+    },
+    {
+      "id": "Q3",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        14,
+        3,
+        5,
+        14
+      ],
+      "offsets": [
+        1673,
+        1698,
+        1599,
+        826
+      ],
+      "latency_s": 0.6047104579629377,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": null,
+      "in_pool": true
+    },
+    {
+      "id": "Q3",
+      "mode": "vector-rerank",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        14,
+        3,
+        5,
+        14
+      ],
+      "offsets": [
+        1673,
+        1698,
+        1599,
+        826
+      ],
+      "latency_s": 0.6870525839040056,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": null,
+      "in_pool": true
+    },
+    {
+      "id": "Q4",
+      "mode": "vector",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.1",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4"
+      ],
+      "pdf_pages": [
+        4,
+        16,
+        12,
+        4
+      ],
+      "offsets": [
+        2383,
+        2438,
+        3244,
+        1576
+      ],
+      "latency_s": 0.21672254207078367,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q4",
+      "mode": "hybrid",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.4",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.1",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5"
+      ],
+      "pdf_pages": [
+        4,
+        16,
+        12,
+        16
+      ],
+      "offsets": [
+        2383,
+        2438,
+        2461,
+        842
+      ],
+      "latency_s": 0.2574003749759868,
+      "pool_size": 28,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q4",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.1",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.1"
+      ],
+      "pdf_pages": [
+        16,
+        16,
+        12,
+        1
+      ],
+      "offsets": [
+        2438,
+        842,
+        2461,
+        3324
+      ],
+      "latency_s": 0.5379578339634463,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": null,
+      "in_pool": true
+    },
+    {
+      "id": "Q4",
+      "mode": "vector-rerank",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.1",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.1"
+      ],
+      "pdf_pages": [
+        16,
+        16,
+        12,
+        1
+      ],
+      "offsets": [
+        2438,
+        842,
+        2461,
+        3324
+      ],
+      "latency_s": 0.5343688750872388,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": null,
+      "in_pool": true
+    },
+    {
+      "id": "Q5",
+      "mode": "vector",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2"
+      ],
+      "pdf_pages": [
+        14,
+        3,
+        2,
+        13
+      ],
+      "offsets": [
+        826,
+        0,
+        0,
+        0
+      ],
+      "latency_s": 0.24501291604246944,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q5",
+      "mode": "hybrid",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.1",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2"
+      ],
+      "pdf_pages": [
+        1,
+        2,
+        14,
+        13
+      ],
+      "offsets": [
+        3324,
+        0,
+        826,
+        0
+      ],
+      "latency_s": 0.22729950002394617,
+      "pool_size": 34,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q5",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        14,
+        14,
+        2,
+        3
+      ],
+      "offsets": [
+        826,
+        1673,
+        0,
+        1698
+      ],
+      "latency_s": 0.6317718329373747,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q5",
+      "mode": "vector-rerank",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        14,
+        14,
+        2,
+        14
+      ],
+      "offsets": [
+        826,
+        1673,
+        0,
+        0
+      ],
+      "latency_s": 0.5770431669661775,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q6",
+      "mode": "vector",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.4",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1"
+      ],
+      "pdf_pages": [
+        1,
+        4,
+        5,
+        1
+      ],
+      "offsets": [
+        854,
+        2485,
+        0,
+        0
+      ],
+      "latency_s": 0.20090841699857265,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": 4,
+      "in_pool": false
+    },
+    {
+      "id": "Q6",
+      "mode": "hybrid",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.4",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.2",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.12"
+      ],
+      "pdf_pages": [
+        4,
+        2,
+        1,
+        12
+      ],
+      "offsets": [
+        2485,
+        0,
+        0,
+        2527
+      ],
+      "latency_s": 0.19409587502013892,
+      "pool_size": 31,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": 2,
+      "in_pool": true
+    },
+    {
+      "id": "Q6",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.2",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.4",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.2"
+      ],
+      "pdf_pages": [
+        2,
+        5,
+        4,
+        2
+      ],
+      "offsets": [
+        860,
+        3555,
+        2485,
+        0
+      ],
+      "latency_s": 0.551631832960993,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q6",
+      "mode": "vector-rerank",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.2",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.4",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.2"
+      ],
+      "pdf_pages": [
+        2,
+        5,
+        4,
+        2
+      ],
+      "offsets": [
+        860,
+        3555,
+        2485,
+        0
+      ],
+      "latency_s": 0.7588188330410048,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": 1,
+      "in_pool": false
+    },
+    {
+      "id": "Q7",
+      "mode": "vector",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.8",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.2"
+      ],
+      "pdf_pages": [
+        1,
+        5,
+        8,
+        2
+      ],
+      "offsets": [
+        854,
+        1833,
+        855,
+        860
+      ],
+      "latency_s": 0.22030250006355345,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q7",
+      "mode": "hybrid",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5"
+      ],
+      "pdf_pages": [
+        1,
+        5,
+        5,
+        5
+      ],
+      "offsets": [
+        854,
+        935,
+        3555,
+        1833
+      ],
+      "latency_s": 0.2190048339543864,
+      "pool_size": 28,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q7",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.8",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5"
+      ],
+      "pdf_pages": [
+        1,
+        5,
+        8,
+        5
+      ],
+      "offsets": [
+        854,
+        935,
+        855,
+        1833
+      ],
+      "latency_s": 0.7878307909704745,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q7",
+      "mode": "vector-rerank",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.8",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.5"
+      ],
+      "pdf_pages": [
+        1,
+        5,
+        8,
+        5
+      ],
+      "offsets": [
+        854,
+        935,
+        855,
+        1833
+      ],
+      "latency_s": 0.7613989999517798,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q8",
+      "mode": "vector",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.26"
+      ],
+      "pdf_pages": [
+        10,
+        10,
+        10,
+        26
+      ],
+      "offsets": [
+        1719,
+        2574,
+        889,
+        866
+      ],
+      "latency_s": 0.2092684160452336,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q8",
+      "mode": "hybrid",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.26"
+      ],
+      "pdf_pages": [
+        10,
+        10,
+        10,
+        26
+      ],
+      "offsets": [
+        1719,
+        889,
+        2574,
+        866
+      ],
+      "latency_s": 0.23911604203749448,
+      "pool_size": 28,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q8",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.4"
+      ],
+      "pdf_pages": [
+        10,
+        10,
+        10,
+        4
+      ],
+      "offsets": [
+        1719,
+        2574,
+        889,
+        2485
+      ],
+      "latency_s": 0.5831993750762194,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "Q8",
+      "mode": "vector-rerank",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.4"
+      ],
+      "pdf_pages": [
+        10,
+        10,
+        10,
+        4
+      ],
+      "offsets": [
+        1719,
+        2574,
+        889,
+        2485
+      ],
+      "latency_s": 0.6305281250970438,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 1,
+      "evidence_needed": 1,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "X1",
+      "mode": "vector",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "attention-is-all-you-need.pdf p.3",
+        "attention-is-all-you-need.pdf p.2",
+        "attention-is-all-you-need.pdf p.6"
+      ],
+      "pdf_pages": [
+        3,
+        3,
+        2,
+        6
+      ],
+      "offsets": [
+        2497,
+        0,
+        3524,
+        0
+      ],
+      "latency_s": 0.2701967499451712,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "X1",
+      "mode": "hybrid",
+      "sources": [
+        "attention-is-all-you-need.pdf p.3",
+        "attention-is-all-you-need.pdf p.2",
+        "Language Models are Few-Shot Learners.pdf p.8",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        3,
+        2,
+        8,
+        3
+      ],
+      "offsets": [
+        0,
+        3524,
+        782,
+        2497
+      ],
+      "latency_s": 0.20970866701100022,
+      "pool_size": 32,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 2,
+      "in_pool": true
+    },
+    {
+      "id": "X1",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "attention-is-all-you-need.pdf p.3",
+        "attention-is-all-you-need.pdf p.2",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.8",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        3,
+        2,
+        8,
+        3
+      ],
+      "offsets": [
+        0,
+        3524,
+        3499,
+        2497
+      ],
+      "latency_s": 0.5814855829812586,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 2,
+      "in_pool": true
+    },
+    {
+      "id": "X1",
+      "mode": "vector-rerank",
+      "sources": [
+        "attention-is-all-you-need.pdf p.3",
+        "attention-is-all-you-need.pdf p.2",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.8",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        3,
+        2,
+        8,
+        3
+      ],
+      "offsets": [
+        0,
+        3524,
+        3499,
+        2497
+      ],
+      "latency_s": 0.7303272499702871,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 2,
+      "in_pool": true
+    },
+    {
+      "id": "X2",
+      "mode": "vector",
+      "sources": [
+        "Language Models are Few-Shot Learners.pdf p.9",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "Language Models are Few-Shot Learners.pdf p.8",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5"
+      ],
+      "pdf_pages": [
+        9,
+        14,
+        8,
+        5
+      ],
+      "offsets": [
+        0,
+        826,
+        3300,
+        833
+      ],
+      "latency_s": 0.22303783299867064,
+      "pool_size": 20,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "X2",
+      "mode": "hybrid",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.9",
+        "Language Models are Few-Shot Learners.pdf p.8",
+        "Language Models are Few-Shot Learners.pdf p.9"
+      ],
+      "pdf_pages": [
+        14,
+        9,
+        8,
+        9
+      ],
+      "offsets": [
+        826,
+        0,
+        2489,
+        0
+      ],
+      "latency_s": 0.23045016708783805,
+      "pool_size": 34,
+      "all_pages": true,
+      "all_chunks": true,
+      "chunks_found": 2,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "X2",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.9",
+        "Language Models are Few-Shot Learners.pdf p.14",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        14,
+        9,
+        14,
+        14
+      ],
+      "offsets": [
+        826,
+        0,
+        1683,
+        0
+      ],
+      "latency_s": 0.5317464170511812,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "X2",
+      "mode": "vector-rerank",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.9",
+        "Language Models are Few-Shot Learners.pdf p.14",
+        "Language Models are Few-Shot Learners.pdf p.1"
+      ],
+      "pdf_pages": [
+        14,
+        9,
+        14,
+        1
+      ],
+      "offsets": [
+        826,
+        0,
+        1683,
+        1773
+      ],
+      "latency_s": 0.5562658330891281,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "X3",
+      "mode": "vector",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "Language Models are Few-Shot Learners.pdf p.43",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.6"
+      ],
+      "pdf_pages": [
+        3,
+        43,
+        14,
+        6
+      ],
+      "offsets": [
+        2497,
+        1735,
+        0,
+        2538
+      ],
+      "latency_s": 0.3133044169517234,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": null,
+      "in_pool": false
+    },
+    {
+      "id": "X3",
+      "mode": "hybrid",
+      "sources": [
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2",
+        "Language Models are Few-Shot Learners.pdf p.43",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3",
+        "attention-is-all-you-need.pdf p.7"
+      ],
+      "pdf_pages": [
+        13,
+        43,
+        3,
+        7
+      ],
+      "offsets": [
+        1591,
+        1735,
+        2497,
+        1637
+      ],
+      "latency_s": 0.2238130000187084,
+      "pool_size": 38,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": 4,
+      "in_pool": false
+    },
+    {
+      "id": "X3",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "Language Models are Few-Shot Learners.pdf p.43",
+        "Training language models to follow instructions with human feedback.pdf p.26",
+        "Training language models to follow instructions with human feedback.pdf p.9",
+        "Training language models to follow instructions with human feedback.pdf p.6"
+      ],
+      "pdf_pages": [
+        43,
+        26,
+        9,
+        6
+      ],
+      "offsets": [
+        1735,
+        1767,
+        1629,
+        2627
+      ],
+      "latency_s": 0.5941546249669045,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": null,
+      "in_pool": false
+    },
+    {
+      "id": "X3",
+      "mode": "vector-rerank",
+      "sources": [
+        "Language Models are Few-Shot Learners.pdf p.43",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.2",
+        "attention-is-all-you-need.pdf p.8",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.3"
+      ],
+      "pdf_pages": [
+        43,
+        13,
+        8,
+        3
+      ],
+      "offsets": [
+        1735,
+        1591,
+        2566,
+        2497
+      ],
+      "latency_s": 0.6796441250480711,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": null,
+      "in_pool": false
+    },
+    {
+      "id": "X4",
+      "mode": "vector",
+      "sources": [
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.2",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.3",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.2",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.1"
+      ],
+      "pdf_pages": [
+        2,
+        3,
+        2,
+        1
+      ],
+      "offsets": [
+        3484,
+        0,
+        4458,
+        925
+      ],
+      "latency_s": 0.21319995797239244,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": null,
+      "in_pool": false
+    },
+    {
+      "id": "X4",
+      "mode": "hybrid",
+      "sources": [
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.4",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.1",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.3",
+        "Training language models to follow instructions with human feedback.pdf p.2"
+      ],
+      "pdf_pages": [
+        4,
+        1,
+        3,
+        2
+      ],
+      "offsets": [
+        0,
+        925,
+        897,
+        2617
+      ],
+      "latency_s": 0.21469000005163252,
+      "pool_size": 34,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": null,
+      "in_pool": true
+    },
+    {
+      "id": "X4",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.1",
+        "Training language models to follow instructions with human feedback.pdf p.1",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.2",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.2"
+      ],
+      "pdf_pages": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "offsets": [
+        925,
+        920,
+        3484,
+        1694
+      ],
+      "latency_s": 0.5369027919368818,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 2,
+      "in_pool": false
+    },
+    {
+      "id": "X4",
+      "mode": "vector-rerank",
+      "sources": [
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.1",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.2",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.2",
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.pdf p.4"
+      ],
+      "pdf_pages": [
+        1,
+        2,
+        2,
+        4
+      ],
+      "offsets": [
+        925,
+        3484,
+        1694,
+        0
+      ],
+      "latency_s": 0.5880029170075431,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 0,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": null,
+      "in_pool": false
+    },
+    {
+      "id": "X5",
+      "mode": "vector",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.1",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10"
+      ],
+      "pdf_pages": [
+        1,
+        10,
+        10,
+        10
+      ],
+      "offsets": [
+        854,
+        1719,
+        0,
+        889
+      ],
+      "latency_s": 0.2007810000795871,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": 2,
+      "in_pool": false
+    },
+    {
+      "id": "X5",
+      "mode": "hybrid",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.4"
+      ],
+      "pdf_pages": [
+        10,
+        10,
+        10,
+        4
+      ],
+      "offsets": [
+        889,
+        1719,
+        0,
+        2485
+      ],
+      "latency_s": 0.22676008311100304,
+      "pool_size": 32,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": false,
+      "first_rank": 2,
+      "in_pool": true
+    },
+    {
+      "id": "X5",
+      "mode": "hybrid-rerank",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5"
+      ],
+      "pdf_pages": [
+        10,
+        10,
+        10,
+        16
+      ],
+      "offsets": [
+        1719,
+        2574,
+        889,
+        2438
+      ],
+      "latency_s": 0.6621724580181763,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": true
+    },
+    {
+      "id": "X5",
+      "mode": "vector-rerank",
+      "sources": [
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "LORA- LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS.pdf p.10",
+        "BERT- Pre-training of Deep Bidirectional Transformers for Language Understanding.pdf p.5"
+      ],
+      "pdf_pages": [
+        10,
+        10,
+        10,
+        16
+      ],
+      "offsets": [
+        1719,
+        2574,
+        889,
+        2438
+      ],
+      "latency_s": 0.6619844579836354,
+      "pool_size": 20,
+      "all_pages": false,
+      "all_chunks": false,
+      "chunks_found": 1,
+      "evidence_needed": 2,
+      "all_docs": true,
+      "first_rank": 1,
+      "in_pool": false
+    }
+  ]
+}

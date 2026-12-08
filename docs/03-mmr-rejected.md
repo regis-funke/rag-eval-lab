@@ -41,7 +41,8 @@ selection is measured against.
 
 Hybrid retrieval with BM25 and a cross-encoder reranker is a different proposal
 and is not covered by this result — that changes the ranking rather than
-diversifying it. It is on the build queue.
+diversifying it. It was measured in [14](14-hybrid-search.md): it widened the
+candidate pool and did not improve the answers.
 
 ---
 

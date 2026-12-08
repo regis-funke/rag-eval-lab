@@ -25,6 +25,7 @@ from datetime import datetime
 from pathlib import Path
 
 from langchain_chroma import Chroma
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langchain_core.output_parsers import StrOutputParser
 from langchain_openai import OpenAIEmbeddings
 
@@ -206,7 +207,9 @@ def get_store(chunk_size, chunk_overlap, embedding, pages):
         )
 
 
-def answer(question, db, k, llm_model, provider=DEFAULT_PROVIDER, config_name=""):
+def answer(
+    question, db, k, llm_model, provider=DEFAULT_PROVIDER, config_name="", retriever=None
+):
     """Answer one question, returning the answer and the chunks behind it.
 
     Retrieval is done explicitly rather than inside an LCEL chain so the report
@@ -217,17 +220,27 @@ def answer(question, db, k, llm_model, provider=DEFAULT_PROVIDER, config_name=""
     things - retrieval with the embedding model and index size, generation with
     how much context k puts in front of the LLM - and a single combined number
     would hide which one a configuration change actually cost.
+
+    `retriever` is a hybrid.Retriever (docs/14). Without one, retrieval is the
+    plain similarity search every earlier report used. The token usage of the
+    generator call is returned so a caller can price the answer.
     """
     start = time.perf_counter()
-    docs = db.similarity_search(question, k=k)
+    if retriever is None:
+        docs = db.similarity_search(question, k=k)
+    else:
+        docs = retriever.search(question, k)
     retrieval_s = time.perf_counter() - start
 
     llm = get_chat_model(provider, llm_model, temperature=0)
     chain = PROMPT | llm | StrOutputParser()
+    usage = UsageMetadataCallbackHandler()
+    config = _trace_config(config_name, provider, llm_model)
+    config["callbacks"] = [*config["callbacks"], usage]
     start = time.perf_counter()
     text = chain.invoke(
         {"context": format_docs(docs), "question": question},
-        config=_trace_config(config_name, provider, llm_model),
+        config=config,
     )
     generation_s = time.perf_counter() - start
 
@@ -240,6 +253,8 @@ def answer(question, db, k, llm_model, provider=DEFAULT_PROVIDER, config_name=""
         # Characters of context sent to the model - the thing k actually buys,
         # and the thing it actually costs.
         "context_chars": sum(len(d.page_content) for d in docs),
+        "usage": dict(usage.usage_metadata),
+        "docs": docs,
     }
 
 
@@ -387,27 +402,37 @@ def write_report(questions, results, configs=CONFIGS, results_dir=RESULTS_DIR):
 
     lines = [f"# Eval run {stamp}", ""]
 
+    # The retrieval column appears only when a configuration sets a mode
+    # (docs/14), so earlier sweeps write the table they always wrote. It goes
+    # last: judge.parse_report reads the first five cells by position.
+    with_mode = any("retrieval" in c for c in configs)
     lines += [
         "## Configurations",
         "",
-        "| name | chunk | overlap | embedding | k | generator |",
-        "|---|---|---|---|---|---|",
+        "| name | chunk | overlap | embedding | k | generator |"
+        + (" retrieval |" if with_mode else ""),
+        "|---|---|---|---|---|---|" + ("---|" if with_mode else ""),
     ]
     for c in configs:
         lines.append(
             f"| {c['name']} | {c['chunk_size']} | {c['chunk_overlap']} "
             f"| {c['embedding']} | {c['k']} "
             f"| {describe(c.get('provider', DEFAULT_PROVIDER), c['llm'])} |"
+            + (f" {c.get('retrieval', 'vector')} |" if with_mode else "")
         )
     lines.append("")
 
     # Latency summary. Averages over the whole question set, so a single slow
     # answer does not decide the comparison.
+    # Dollars appear only when the caller priced the answers ("usd" on each
+    # result, set by evaluate_hybrid.py); the harness itself holds no prices.
+    priced = all("usd" in r for c in configs for r in results[c["name"]])
     lines += [
         "## Cost per question (mean)",
         "",
-        "| config | retrieval | generation | context chars |",
-        "|---|---|---|---|",
+        "| config | retrieval | generation | context chars |"
+        + (" generator cost |" if priced else ""),
+        "|---|---|---|---|" + ("---|" if priced else ""),
     ]
     for c in configs:
         runs = results[c["name"]]
@@ -417,6 +442,7 @@ def write_report(questions, results, configs=CONFIGS, results_dir=RESULTS_DIR):
             f"| {sum(r['retrieval_s'] for r in runs) / n:.2f}s "
             f"| {sum(r['generation_s'] for r in runs) / n:.2f}s "
             f"| {sum(r['context_chars'] for r in runs) // n:,} |"
+            + (f" ${sum(r['usd'] for r in runs) / n:.6f} |" if priced else "")
         )
     lines.append("")
 

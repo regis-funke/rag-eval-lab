@@ -67,6 +67,8 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).parent))
 
 from evaluate import QUESTIONS_FILE, RESULTS_DIR, STORE_CACHE, get_store  # noqa: E402
+from hybrid import MODES as RETRIEVAL_MODES  # noqa: E402
+from hybrid import Retriever  # noqa: E402
 from providers import get_chat_model  # noqa: E402
 from tracing import callbacks, flush  # noqa: E402
 
@@ -252,16 +254,21 @@ def parse_report(path):
 
     configs = {}
     for row in re.findall(
-        r"^\|\s*([\w-]+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\w.-]+)\s*\|\s*(\d+)\s*\|",
+        r"^\|\s*([\w-]+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\w.-]+)\s*\|\s*(\d+)\s*\|(.*)$",
         text,
         re.MULTILINE,
     ):
-        name, chunk, overlap, embedding, k = row
+        name, chunk, overlap, embedding, k, rest = row
+        # Reports from docs/14 on carry the retrieval mode after the generator.
+        # Earlier reports have no such cell: their retrieval was plain vector.
+        cells = [c.strip() for c in rest.split("|") if c.strip()]
+        mode = cells[1] if len(cells) > 1 and cells[1] in RETRIEVAL_MODES else "vector"
         configs[name] = {
             "chunk_size": int(chunk),
             "chunk_overlap": int(overlap),
             "embedding": embedding,
             "k": int(k),
+            "retrieval": mode,
         }
     if not configs:
         raise SystemExit(f"Could not parse the Configurations table in {path}.")
@@ -321,7 +328,11 @@ def rebuild_docs(question, config, recorded_sources):
     db = get_store(
         config["chunk_size"], config["chunk_overlap"], config["embedding"], None
     )
-    docs = db.similarity_search(question, k=config["k"])
+    mode = config.get("retrieval", "vector")
+    if mode == "vector":
+        docs = db.similarity_search(question, k=config["k"])
+    else:
+        docs = Retriever(db, mode).search(question, config["k"])
     got = [f"{d.metadata['source']} p.{d.metadata['page_label']}" for d in docs]
     if got != recorded_sources:
         raise SystemExit(

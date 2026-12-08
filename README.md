@@ -59,7 +59,7 @@ Each claim links to the code and the write-up behind it. The row marked
 | Tested, with CI | pytest over retrieval, `POST /ask`, both judges, ingest cleaning, the eval scoring rules, the MCP tools, the multi-agent graph and the Ragas and MLflow comparisons; coverage 19% → 56%; GitHub Actions runs ruff and pytest on every push with no secrets; reproducing CI in a clean clone found a path bug the existing setup hid | [`tests/`](https://github.com/regis-funke/rag-eval-lab/tree/main/tests) · [`ci.yml`](https://github.com/regis-funke/rag-eval-lab/blob/main/.github/workflows/ci.yml) · [Tests and CI](#tests-and-ci) |
 | Ragas, validated against hand grades | Ragas 0.4.4 on the same twenty answers with the same model as the in-house judges, and the metric-to-grade rule fixed before scoring. Against the hand grades as recorded, `faithfulness` reached 11/20 and `factual_recall` 8/20 in both reports, where the in-house judges reached 18/20 and 17/20 · 16/20. Every disagreement traces back to the claims Ragas extracted. Reading them showed two of those hand grades had been wrong since August. The BERT PDF restarts its page labels in the appendix, so `p.3` was page 14 and Nova's Q5 was grounded. And every Q8 answer drops the caveat the question tests, which Ragas caught and the hand grade missed. With the grades corrected, the in-house judges reach 17/20 and 16/20 · 15/20, Ragas 13/20 · 11/20 and 10/20 | [`src/ragas_eval.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/ragas_eval.py) · [`src/agreement.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/agreement.py) · [15](docs/15-ragas.md) |
 | MLflow judges, validated against hand grades | MLflow 3.18 `mlflow.genai.evaluate` on the same twenty answers, replayed as traces with a RETRIEVER span, with the same model and the verdict-to-grade rule fixed before running. `make_judge` with the in-house correctness prompt matches the in-house judge's grade 39/40 times, so the rubric carries over to MLflow (and Databricks) without loss. The built-in judges reach 13 to 15/20 (groundedness) and 13 to 17/20 (correctness) on the corrected hand grades. Each miss is a *partial* that a yes / no judge cannot give, a refusal, or a verdict that contradicts its own rationale. Across two runs, 7 of 40 built-in `correctness` verdicts changed, all on the contested answers. On a Databricks workspace, MLflow silently dropped the verdicts it failed to write until the token was pinned per run | [`src/mlflow_eval.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/mlflow_eval.py) · [13](docs/13-mlflow-judges.md) |
-| Hybrid retrieval and reranking | *queued* | |
+| Hybrid retrieval and reranking, measured and not adopted | BM25 + vector search fused by Reciprocal Rank Fusion, and a cross-encoder reranker on top, against the vector baseline on the same store. Retrieval scored against a gold set of evidence pages and answering chunks; answers hand-graded and judged. For questions that need two documents, hybrid puts both answering chunks in the candidate pool 5/6 times instead of 2/6, but the top 4 still covers them 2/6 times: one document fills the cut. On the eval set (passes, hand-graded), hybrid 8/10 and hybrid + reranker 7/10 against 9/10; the reranker swapped BERT's 15% masking rate for the 80/10/10 split. A larger reranker did worse on the eval set. Same generator cost, +0.4 s (MiniLM) to +1.7 s (bge) latency for reranking | [`src/hybrid.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/hybrid.py) · [`src/evaluate_hybrid.py`](https://github.com/regis-funke/rag-eval-lab/blob/main/src/evaluate_hybrid.py) · [14](docs/14-hybrid-search.md) |
 
 ## Example
 
@@ -213,9 +213,10 @@ run in [GitHub Actions](.github/workflows/ci.yml) on every push.
 | Cost per answer | price lookup by model prefix; cached input discounted; docs/09's measured $0.000200 reproduced |
 | MLflow judges | yes / no never read as partial; the rubric is the in-house prompt verbatim; the replayed trace carries the generator's chunk text; verdicts, errors and tokens read back off traces; Databricks needs a workspace path and gets one token per run; silently missing verdicts are listed; docs/13's figures recomputed from the committed runs; the module imports without MLflow installed |
 | Agreement and Ragas | the fixed score-to-grade rule; docs/10's published and corrected figures read back from the committed judged reports; each Ragas metric gets only its own inputs (correctness never sees the context); a failing or stuck metric scores NaN instead of holding up the run; the module imports without Ragas installed |
+| Hybrid retrieval | BM25 ranking, RRF fusion and tie order, the reranker's cut, chunk identity across BERT's repeated page labels; the gold file parses; a page hit is not a chunk hit; reports with a retrieval column round-trip into the judge, which rebuilds the context with the same mode and stops on a mismatch |
 
-Coverage went from 19% (MCP tests only) to 51%, then to 55% with docs/15 and
-56% with docs/13. The uncovered half is mostly the `run()`/`main()` code of the
+Coverage went from 19% (MCP tests only) to 51%, then to 55% with docs/15,
+56% with docs/13 and 58% with docs/14. The uncovered half is mostly the `run()`/`main()` code of the
 scripts that call real models. The evaluation runs measure that code; unit
 tests leave it alone.
 
@@ -282,6 +283,7 @@ Each page covers one decision: what was measured and what it ruled out.
 | [11: MCP](docs/11-mcp.md) | The pipeline as an MCP server; what the transport changes, and what a choice of tools changes |
 | [12: Multi-agent](docs/12-multi-agent.md) | A supervisor and three specialists against one agent with the same tools: better grounding at 2.9× the cost |
 | [13: MLflow judges](docs/13-mlflow-judges.md) | MLflow's built-in judges and a `make_judge` rubric on the same answers. The harness changes no verdicts, the built-in prompts do, and some verdicts move between identical runs |
+| [14: Hybrid search](docs/14-hybrid-search.md) | BM25, RRF and a cross-encoder against the vector baseline: more candidates, not better answers, and why the final cut is now the bottleneck |
 | [15: Ragas](docs/15-ragas.md) | Ragas next to the in-house judges on the same answers: where it disagrees with the hand grades and why, and the hand grade it showed to be wrong |
 
 ## Layout
@@ -306,10 +308,13 @@ Each page covers one decision: what was measured and what it ruled out.
 │   ├── agreement.py      # one definition of "agrees with the hand grade", for every grader
 │   ├── ragas_eval.py     # Ragas on the hand-graded answers (docs/15)
 │   ├── mlflow_eval.py    # MLflow judges on replayed traces, local or Databricks (docs/13)
+│   ├── hybrid.py         # BM25 + vector, RRF, optional cross-encoder (docs/14)
+│   ├── evaluate_hybrid.py # retrieval against the gold set, and answers per mode (docs/14)
 │   └── load_test.py      # concurrency check behind docs/07
 ├── evals/
 │   ├── eval_questions.md # the ten-question set, rubric and expected answers
 │   ├── tool_choice_questions.md # out-of-corpus, about-the-corpus, small talk
+│   ├── retrieval_gold.md # evidence pages and answering text per question (docs/14)
 │   └── results/          # generated reports, one per sweep and per judging
 ├── tests/                # pytest: retrieval, API, judges, eval rules, MCP
 ├── .github/workflows/    # CI: ruff and pytest on every push
@@ -319,6 +324,7 @@ Each page covers one decision: what was measured and what it ruled out.
 ├── requirements-dev.txt  # + ruff, pytest-cov
 ├── requirements-ragas.txt  # optional: Ragas (docs/15)
 ├── requirements-mlflow.txt # optional: MLflow (docs/13)
+├── requirements-rerank.txt # optional: cross-encoder reranker (docs/14)
 └── requirements.txt
 ```
 

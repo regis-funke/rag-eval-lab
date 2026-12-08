@@ -118,7 +118,9 @@ def test_saved_report_parses_into_configs_answers_and_grades():
 
     assert configs, "configuration table"
     for cfg in configs.values():
-        assert set(cfg) == {"chunk_size", "chunk_overlap", "embedding", "k"}
+        assert set(cfg) == {"chunk_size", "chunk_overlap", "embedding", "k", "retrieval"}
+        # Reports before docs/14 have no retrieval column: they were vector-only.
+        assert cfg["retrieval"] == "vector"
     assert {i["question_id"] for i in items} == {f"Q{i}" for i in range(1, 11)}
     assert all(i["answer"] and i["sources"] for i in items)
     assert set(grades) >= {f"Q{i}" for i in range(1, 11)}

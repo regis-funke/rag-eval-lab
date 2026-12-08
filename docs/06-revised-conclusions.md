@@ -79,6 +79,10 @@ retrieval is the obvious next step and is not implemented in the chain — thoug
 the agent in [05](05-chain-vs-agent.md) reaches it by decomposing the question
 on its own.
 
+Hybrid search ([14](14-hybrid-search.md)) moved the problem rather than solving
+it. BM25 puts the second document's chunk into the candidate pool, but the
+top 4 is still filled by the document the query vector lands on.
+
 ## Citation fidelity is not enforced
 
 The model occasionally drops a page number, or invents a range like `p.2-3` by
