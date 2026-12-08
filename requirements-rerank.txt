@@ -1,0 +1,16 @@
+# Optional: only for the cross-encoder in src/hybrid.py (docs/14).
+#     pip install -r requirements.txt -r requirements-rerank.txt
+#
+# Kept out of requirements.txt because it pulls in torch and transformers,
+# several hundred MB, for a reranker docs/14 measured and did not adopt. CI does
+# not install it: tests/test_hybrid.py passes a fake scorer.
+#
+# The models are downloaded from Hugging Face on first use:
+# cross-encoder/ms-marco-MiniLM-L-6-v2 (~90 MB, the default) and
+# BAAI/bge-reranker-base (~1.1 GB, measured with --rerank-model).
+#
+# Conflicts on paper with requirements-ragas.txt: transformers 5.x needs
+# huggingface-hub>=2.4, the Ragas file holds it below 2.0. Both were installed
+# in the venv docs/14 ran in (huggingface-hub 2.6.0, tokenizers 0.23.3) and the
+# full test suite passed, but Ragas itself was not re-run against that version.
+sentence-transformers==6.3.0
